@@ -5,6 +5,9 @@
 #include <cstring>
 #include <string>
 #include <map>
+#include <vector>
+#include <fstream>
+#include <algorithm>
 
 // Globals referenced from the small naked assembly hooks below.
 extern "C" {
@@ -28,10 +31,18 @@ constexpr Ptr kCountryNameLookupResume = 0x55C915;
 constexpr Ptr kBlockReaderAddress = 0x9A2A90;
 constexpr Ptr kCNewsDescribeAddress = 0x88FC70;
 constexpr Ptr kGameFreeAddress = 0xAAE91B;
+constexpr string_view kSaveBlockMarker = "athena_v2extend_country_customization";
 
 std::mutex nameLock;
 std::map<unsigned,std::string> countryNames;
 std::map<Ptr,std::string> previousNames;
+struct PendingCountryOverride {
+    std::string tag;
+    std::string name;
+    std::string flag;
+};
+std::mutex pendingLock;
+std::vector<PendingCountryOverride> pendingOverrides;
 alignas(8) Ptr nameVtable[16]{};
 alignas(8) Ptr flagVtable[16]{};
 alignas(8) Ptr discardVtable[16]{};
@@ -107,6 +118,121 @@ std::string trim(string_view s){
     while(a<b && (s[a]==' '||s[a]=='\t'||s[a]=='\r'||s[a]=='\n')) ++a;
     while(b>a && (s[b-1]==' '||s[b-1]=='\t'||s[b-1]=='\r'||s[b-1]=='\n')) --b;
     return std::string(s.substr(a,b-a));
+}
+
+std::string hexEncode(string_view bytes){
+    static constexpr char digits[]="0123456789ABCDEF";
+    std::string result;
+    result.reserve(bytes.size()*2);
+    for(unsigned char c:bytes){
+        result.push_back(digits[c>>4]);
+        result.push_back(digits[c&0x0F]);
+    }
+    return result;
+}
+
+bool hexDecode(string_view text,std::string& result){
+    if(text.empty() || text.size()%2 || text.size()>0x2000) return false;
+    auto value=[](char c)->int{
+        if(c>='0'&&c<='9') return c-'0';
+        if(c>='A'&&c<='F') return c-'A'+10;
+        if(c>='a'&&c<='f') return c-'a'+10;
+        return -1;
+    };
+    result.clear();
+    result.reserve(text.size()/2);
+    for(size_t i=0;i<text.size();i+=2){
+        int hi=value(text[i]),lo=value(text[i+1]);
+        if(hi<0||lo<0) return false;
+        result.push_back(static_cast<char>((hi<<4)|lo));
+    }
+    return true;
+}
+
+std::string buildSaveBlock(const std::vector<PendingCountryOverride>& entries){
+    std::string names,flags;
+    for(const auto& entry:entries){
+        if(!entry.name.empty()){
+            names+="\t\t"+entry.tag+"="+hexEncode(entry.name)+"\r\n";
+        }
+        if(!entry.flag.empty()){
+            flags+="\t\t"+entry.tag+"="+hexEncode(entry.flag)+"\r\n";
+        }
+    }
+    std::string block(kSaveBlockMarker);
+    block+="=\r\n{\r\n\tnames=\r\n\t{\r\n";
+    block+=names;
+    block+="\t}\r\n\tflags=\r\n\t{\r\n";
+    block+=flags;
+    block+="\t}\r\n}\r\n";
+    return block;
+}
+
+std::vector<PendingCountryOverride> parseSaveBlock(string_view data){
+    std::vector<PendingCountryOverride> result;
+    size_t pos=data.rfind(kSaveBlockMarker);
+    if(pos==string_view::npos) return result;
+    size_t lineEnd=data.find('\n',pos);
+    if(lineEnd==string_view::npos) return result;
+    std::string markerLine=trim(data.substr(pos,lineEnd-pos));
+    if(markerLine!=std::string(kSaveBlockMarker)+"=") return result;
+    std::map<std::string,PendingCountryOverride> entries;
+    int section=0;
+    size_t at=lineEnd+1;
+    while(at<data.size()){
+        size_t next=data.find('\n',at);
+        if(next==string_view::npos) next=data.size();
+        std::string line=trim(data.substr(at,next-at));
+        at=next+1;
+        if(line=="names="){ section=1; continue; }
+        if(line=="flags="){ section=2; continue; }
+        if(line.empty()||line=="{"||line=="}") continue;
+        if(!section) continue;
+        auto eq=line.find('=');
+        if(eq==std::string::npos) continue;
+        std::string key=trim(line.substr(0,eq));
+        std::string value=trim(line.substr(eq+1));
+        if(key.size()!=3 || value.empty() || key.find_first_of(" \t\r\n={}")!=std::string::npos) continue;
+        std::string decoded;
+        if(!hexDecode(value,decoded) || decoded.empty() || decoded.size()>0x1000) continue;
+        auto& entry=entries[key];
+        entry.tag=key;
+        if(section==1) entry.name=std::move(decoded);
+        else entry.flag=std::move(decoded);
+    }
+    result.reserve(entries.size());
+    for(auto& [tag,entry]:entries)
+        if(!entry.name.empty()||!entry.flag.empty()) result.push_back(std::move(entry));
+    return result;
+}
+
+bool stripSaveBlock(std::string& data){
+    size_t pos=data.rfind(kSaveBlockMarker);
+    if(pos==std::string::npos) return true;
+    if(pos>0 && data[pos-1]!='\n') return false;
+    size_t lineEnd=data.find('\n',pos);
+    if(lineEnd==std::string::npos) return false;
+    if(trim(string_view(data).substr(pos,lineEnd-pos))!=std::string(kSaveBlockMarker)+"=") return false;
+    size_t start=lineEnd+1;
+    while(start<data.size() && (data[start]==' '||data[start]=='\t'||data[start]=='\r'||data[start]=='\n')) ++start;
+    if(start>=data.size() || data[start]!='{') return false;
+    int depth=0;
+    bool quoted=false;
+    for(size_t i=start;i<data.size();++i){
+        char c=data[i];
+        if(quoted){ if(c=='"') quoted=false; continue; }
+        if(c=='"'){ quoted=true; continue; }
+        if(c=='{') ++depth;
+        else if(c=='}'){
+            if(--depth==0){
+                size_t end=i+1;
+                while(end<data.size() && (data[end]=='\r'||data[end]=='\n'||data[end]==' '||data[end]=='\t')) ++end;
+                data.erase(pos,end-pos);
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 // Script text is UTF-8 on disk, while the game's UI and name tables use the
@@ -401,5 +527,151 @@ void resetCountryNameOverrides(){
     std::lock_guard lock(nameLock);
     countryNames.clear();
     previousNames.clear();
+}
+
+void loadCountryOverridesFromFile(const fs::path& path){
+    try{
+        std::ifstream in(path,std::ios::binary);
+        if(!in){
+            log("save_persistence: cannot open %ls for reading",path.filename().c_str());
+            return;
+        }
+        std::string data((std::istreambuf_iterator<char>(in)),std::istreambuf_iterator<char>());
+        in.close();
+        auto entries=parseSaveBlock(data);
+        size_t count=entries.size();
+        {
+            std::lock_guard lock(pendingLock);
+            pendingOverrides=std::move(entries);
+        }
+        log("save_persistence: loaded %zu country override(s) from %ls",count,path.filename().c_str());
+    }catch(...){
+        log("save_persistence: exception while reading %ls",path.filename().c_str());
+    }
+}
+
+void saveCountryOverridesToFile(const fs::path& path){
+    if(path.empty()) return;
+    try{
+        Ptr world=at<Ptr>(addr(kWorldAddress));
+        if(!world) return;
+        unsigned count=at<unsigned>(world);
+        Ptr countries=at<Ptr>(world+4);
+        if(!countries || !count) return;
+        std::map<std::string,PendingCountryOverride> records;
+        auto tagFor=[&](unsigned index)->std::string{
+            if(!index || index>=count) return {};
+            Ptr country=at<Ptr>(countries+index*4);
+            if(!country) return {};
+            return std::string(reinterpret_cast<const char*>(country+0x1C),3);
+        };
+        {
+            std::lock_guard lock(nameLock);
+            for(auto& [index,name]:countryNames){
+                auto tag=tagFor(index);
+                if(tag.size()!=3) continue;
+                auto& entry=records[tag];
+                entry.tag=tag;
+                entry.name=name;
+            }
+        }
+        for(auto& [index,file]:flags::flagOverrideInputSnapshot()){
+            auto tag=tagFor(index);
+            if(tag.size()!=3) continue;
+            auto& entry=records[tag];
+            entry.tag=tag;
+            entry.flag=file;
+        }
+        if(records.empty()) return;
+        std::ifstream in(path,std::ios::binary);
+        if(!in){
+            log("save_persistence: cannot open %ls for writing",path.filename().c_str());
+            return;
+        }
+        std::string data((std::istreambuf_iterator<char>(in)),std::istreambuf_iterator<char>());
+        in.close();
+        if(!stripSaveBlock(data)){
+            log("save_persistence: existing block in %ls is malformed; skipped",path.filename().c_str());
+            return;
+        }
+        std::vector<PendingCountryOverride> entries;
+        entries.reserve(records.size());
+        for(auto& [tag,entry]:records) entries.push_back(entry);
+        if(!data.empty() && data.back()!='\n') data+="\r\n";
+        data+="\r\n";
+        data+=buildSaveBlock(entries);
+        fs::path temp=path;
+        temp+=L".athena.tmp";
+        {
+            std::ofstream out(temp,std::ios::binary|std::ios::trunc);
+            if(!out){
+                log("save_persistence: cannot create temporary save for %ls",path.filename().c_str());
+                return;
+            }
+            out.write(data.data(),static_cast<std::streamsize>(data.size()));
+            out.flush();
+            if(!out.good()){
+                out.close();
+                std::error_code ec;
+                fs::remove(temp,ec);
+                log("save_persistence: temporary save write failed for %ls",path.filename().c_str());
+                return;
+            }
+        }
+        if(!MoveFileExW(temp.c_str(),path.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)){
+            std::error_code ec;
+            fs::remove(temp,ec);
+            log("save_persistence: replace failed for %ls (win32=%lu)",path.filename().c_str(),GetLastError());
+            return;
+        }
+        log("save_persistence: wrote %zu override(s) into %ls",entries.size(),path.filename().c_str());
+    }catch(...){
+        log("save_persistence: exception while writing %ls",path.filename().c_str());
+    }
+}
+
+void applyPendingCountryOverrides(Ptr world){
+    std::vector<PendingCountryOverride> entries;
+    {
+        std::lock_guard lock(pendingLock);
+        entries.swap(pendingOverrides);
+    }
+    if(entries.empty() || !world) return;
+    std::map<std::string,PendingCountryOverride> byTag;
+    for(auto& entry:entries) byTag[entry.tag]=std::move(entry);
+    unsigned count=at<unsigned>(world);
+    Ptr countries=at<Ptr>(world+4);
+    if(!countries) return;
+    unsigned names=0,flagsCount=0;
+    for(unsigned i=1;i<count;i++){
+        Ptr country=at<Ptr>(countries+i*4);
+        if(!country) continue;
+        std::string tag(reinterpret_cast<const char*>(country+0x1C),3);
+        auto it=byTag.find(tag);
+        if(it==byTag.end()) continue;
+        if(!it->second.name.empty()){
+            std::lock_guard lock(nameLock);
+            countryNames[i]=it->second.name;
+            ++names;
+        }
+        if(!it->second.flag.empty()){
+            std::string error;
+            if(flags::setCountryFlagOverride(i,it->second.flag,scriptAssetRoots(),error)) ++flagsCount;
+            else log("save_persistence: %s flag '%s': %s",tag.c_str(),it->second.flag.c_str(),error.c_str());
+        }
+    }
+    log("save_persistence: restored %u name(s), %u flag(s)",names,flagsCount);
+}
+
+void applyPendingCountryOverridesIfReady(){
+    {
+        std::lock_guard lock(pendingLock);
+        if(pendingOverrides.empty()) return;
+    }
+    Ptr world=at<Ptr>(addr(kWorldAddress));
+    if(!world) return;
+    Ptr countries=at<Ptr>(world+4);
+    if(!countries || at<unsigned>(world)<2) return;
+    applyPendingCountryOverrides(world);
 }
 } // namespace v2

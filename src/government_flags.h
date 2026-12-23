@@ -93,4 +93,5 @@ inline fs::path relativeAsset(std::wstring s){
 bool setCountryFlagOverride(unsigned country,const std::string& file,
                             const std::vector<fs::path>& roots,std::string& error);
 bool clearCountryFlagOverride(unsigned country);
+std::vector<std::pair<unsigned,std::string>> flagOverrideInputSnapshot();
 }

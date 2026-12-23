@@ -41,6 +41,14 @@ bool patch(void* location,const void* data,size_t bytes){
 static std::mutex filesLock;
 static std::map<int,Config> configs;
 static std::map<HANDLE,Source> watched;
+struct SaveReadState {
+    fs::path path;
+    unsigned long long size=0;
+    unsigned long long maxEnd=0;
+    bool announced=false;
+};
+static std::map<HANDLE,SaveReadState> saveReads;
+static std::map<HANDLE,fs::path> saveWrites;
 static std::mutex assetRootsLock;
 static std::vector<fs::path> assetRoots;
 Config config(int id){
@@ -166,6 +174,47 @@ static HANDLE tempFile(const std::string& data){
     if(!SetFilePointerEx(h,zero,nullptr,FILE_BEGIN)){CloseHandle(h);return INVALID_HANDLE_VALUE;}
     return h;
 }
+using CreateFileWFn=HANDLE(WINAPI*)(LPCWSTR,DWORD,DWORD,LPSECURITY_ATTRIBUTES,DWORD,DWORD,HANDLE);
+using CreateFileAFn=HANDLE(WINAPI*)(LPCSTR,DWORD,DWORD,LPSECURITY_ATTRIBUTES,DWORD,DWORD,HANDLE);
+static CreateFileWFn originalGameCreateFileW=nullptr;
+static CreateFileAFn originalGameCreateFileA=nullptr;
+static void noteSaveHandle(HANDLE h,const wchar_t* path,DWORD access){
+    if(h==INVALID_HANDLE_VALUE || !path) return;
+    try{
+        if(wcsstr(path,L"save games")) log("save_io: open %ls access=%08lX",path,access);
+        std::error_code ec;
+        fs::path file=fs::absolute(fs::path(path),ec).lexically_normal();
+        if(ec || _wcsicmp(file.extension().c_str(),L".v2")) return;
+        bool writable=(access&(GENERIC_WRITE|GENERIC_ALL))!=0;
+        bool readable=(access&GENERIC_READ)!=0;
+        if(!writable && !readable) return;
+        std::lock_guard lock(filesLock);
+        if(writable){
+            saveWrites[h]=file;
+            saveReads.erase(h);
+        }else{
+            LARGE_INTEGER size{};
+            unsigned long long bytes=0;
+            if(GetFileSizeEx(h,&size)) bytes=static_cast<unsigned long long>(size.QuadPart);
+            saveReads[h]={file,bytes,0};
+        }
+    }catch(...){}
+}
+static HANDLE WINAPI observedCreateFileW(LPCWSTR path,DWORD access,DWORD share,LPSECURITY_ATTRIBUTES sa,
+                                         DWORD disposition,DWORD attrs,HANDLE tmpl){
+    auto h=originalGameCreateFileW(path,access,share,sa,disposition,attrs,tmpl);
+    if(h!=INVALID_HANDLE_VALUE) noteSaveHandle(h,path,access);
+    return h;
+}
+static HANDLE WINAPI observedCreateFileA(LPCSTR path,DWORD access,DWORD share,LPSECURITY_ATTRIBUTES sa,
+                                         DWORD disposition,DWORD attrs,HANDLE tmpl){
+    auto h=originalGameCreateFileA(path,access,share,sa,disposition,attrs,tmpl);
+    if(h!=INVALID_HANDLE_VALUE && path){
+        wstring file=wide(path);
+        noteSaveHandle(h,file.c_str(),access);
+    }
+    return h;
+}
 // Serve a modified temp_frontend.gui without touching the file on disk. The
 // native main menu keeps its original widgets and renders our one text label.
 static bool replaceWatermark(HANDLE& h,const wchar_t* path){
@@ -186,6 +235,7 @@ static HANDLE WINAPI openGameFile(LPCWSTR path,DWORD access,DWORD share,LPSECURI
                                   DWORD disposition,DWORD attrs,HANDLE tmpl){
     auto h=CreateFileW(path,access,share,sa,disposition,attrs,tmpl);
     auto err=GetLastError();
+    if(h!=INVALID_HANDLE_VALUE) noteSaveHandle(h,path,access);
     if(h!=INVALID_HANDLE_VALUE && path && disposition==OPEN_EXISTING && (access&GENERIC_READ) && !(attrs&FILE_FLAG_OVERLAPPED)){
         try{
             if(!replaceWatermark(h,path)) inspect(h,path);
@@ -197,31 +247,67 @@ static HANDLE WINAPI openGameFile(LPCWSTR path,DWORD access,DWORD share,LPSECURI
 static BOOL WINAPI readGameFile(HANDLE h,LPVOID buf,DWORD n,LPDWORD got,LPOVERLAPPED ov){
     BOOL ok=ReadFile(h,buf,n,got,ov);
     auto err=GetLastError();
+    fs::path loadedSave;
     if(ok && !ov && got && *got){
         std::lock_guard lock(filesLock);
         auto it=watched.find(h);
-        if(it!=watched.end()){
+        auto save=saveReads.find(h);
+        if((it!=watched.end() || save!=saveReads.end())){
             LARGE_INTEGER zero{}, end{};
-            if(SetFilePointerEx(h,zero,&end,FILE_CURRENT) && end.QuadPart>=*got)
-                it->second.apply((char*)buf,end.LowPart-*got,*got);
+            if(SetFilePointerEx(h,zero,&end,FILE_CURRENT)){
+                if(it!=watched.end() && end.QuadPart>=*got)
+                    it->second.apply((char*)buf,end.LowPart-*got,*got);
+                if(save!=saveReads.end()){
+                    if(static_cast<unsigned long long>(end.QuadPart)>save->second.maxEnd)
+                        save->second.maxEnd=static_cast<unsigned long long>(end.QuadPart);
+                    if(!save->second.announced && save->second.size &&
+                       save->second.maxEnd+64>=save->second.size){
+                        save->second.announced=true;
+                        loadedSave=save->second.path;
+                    }
+                }
+            }
         }
     }
+    if(!loadedSave.empty()) loadCountryOverridesFromFile(loadedSave);
     SetLastError(err);
     return ok;
 }
 static BOOL WINAPI closeGameFile(HANDLE h){
-    {std::lock_guard lock(filesLock);watched.erase(h);}
-    return CloseHandle(h);
+    fs::path savePath;
+    {
+        std::lock_guard lock(filesLock);
+        watched.erase(h);
+        auto sr=saveReads.find(h);
+        if(sr!=saveReads.end()) saveReads.erase(sr);
+        auto sw=saveWrites.find(h);
+        if(sw!=saveWrites.end()){
+            savePath=sw->second;
+            saveWrites.erase(sw);
+        }
+    }
+    BOOL ok=CloseHandle(h);
+    if(ok){
+        if(!savePath.empty()) saveCountryOverridesToFile(savePath);
+    }
+    return ok;
 }
 void watchFiles(){
     auto link=[](Ptr va,auto fn){return patch((void*)addr(va),&fn,sizeof(fn));};
     // PhysicsFS resolves its wide file opener dynamically. Intercept its single call site.
     Ptr call=addr(0xb2a11d);
+    if(at<WORD>(call)!=0x15ff || at(call+2)!=addr(0xf20bd8)){
+        log("file callbacks unavailable");
+        return;
+    }
+    originalGameCreateFileW=reinterpret_cast<CreateFileWFn>(at<Ptr>(addr(0xc8a144)));
+    originalGameCreateFileA=reinterpret_cast<CreateFileAFn>(at<Ptr>(addr(0xc8a200)));
     BYTE instruction[]={0xe8,0,0,0,0,0x90};
     Ptr rel=(Ptr)openGameFile-call-5;
     memcpy(instruction+1,&rel,4);
-    if(at<WORD>(call)!=0x15ff || at(call+2)!=addr(0xf20bd8) ||
-       !link(0xc8a208,closeGameFile)||!link(0xc8a1e4,readGameFile)||!patch((void*)call,instruction,6))
+    if(!link(0xc8a208,closeGameFile)||!link(0xc8a1e4,readGameFile)||
+       !link(0xc8a144,observedCreateFileW)||!link(0xc8a200,observedCreateFileA)||
+       !patch((void*)call,instruction,6))
         log("file callbacks unavailable");
 }
 static bool init(){
@@ -239,7 +325,7 @@ static bool init(){
     installBuildFactoryState();
     installCountryCustomization();
     installDynamicNames();
-    log("V2Extend 0.14.0 / 3.04 CN active (Athena, all features on)");
+    log("V2Extend 0.15.0 / 3.04 CN active (Athena, all features on)");
     return true;
 }
 }
@@ -251,7 +337,7 @@ static int ATHENA_CALL activate(const AthenaHostV1* host){
 }
 extern "C" const AthenaPluginV1* ATHENA_CALL AthenaPluginQuery(){
     static const AthenaPluginV1 plugin{
-        sizeof(AthenaPluginV1),ATHENA_ABI_V1,"V2Extend","0.14.0",activate
+        sizeof(AthenaPluginV1),ATHENA_ABI_V1,"V2Extend","0.15.0",activate
     };
     return &plugin;
 }

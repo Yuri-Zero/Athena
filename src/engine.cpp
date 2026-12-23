@@ -218,6 +218,7 @@ static void __cdecl dispatch(Registers* r){
         (site==0x660ef3?r->dx:r->cx)=at(r->ax);
         finishFrame((IDirect3DDevice9*)r->ax);
         dynamicNamesFrame();
+        applyPendingCountryOverridesIfReady();
     }else if(site>=0xa00000) font(*r,site);
     else events(*r,site);
 }

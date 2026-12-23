@@ -41,6 +41,7 @@ std::atomic<bool> published=false;
 unsigned installed=0;
 std::mutex flagOverrideLock;
 std::unordered_map<unsigned,fs::path> flagOverrides;
+std::unordered_map<unsigned,std::string> flagOverrideInputs;
 std::atomic<bool> dynamicReady{false};
 std::atomic<unsigned> dynamicLayerIndex{0};
 std::atomic<Ptr> dynamicAtlas{0};
@@ -74,8 +75,10 @@ void planLayers(Ptr world,Ptr governments,unsigned count){
     {
         std::lock_guard lock(flagOverrideLock);
         flagOverrides.clear();
+        flagOverrideInputs.clear();
     }
     resetCountryNameOverrides();
+    applyPendingCountryOverrides(world);
     std::lock_guard lock(countryLock);
     installed=0;
     const unsigned size=at(world);
@@ -324,13 +327,26 @@ bool setCountryFlagOverride(unsigned country,const std::string& file,
         return false;
     }
     flagOverrides[country]=image;
+    flagOverrideInputs[country]=file;
     return true;
 }
 
 bool clearCountryFlagOverride(unsigned country){
     std::lock_guard lock(flagOverrideLock);
     flagOverrides.erase(country);
+    flagOverrideInputs.erase(country);
     return true;
+}
+
+std::vector<std::pair<unsigned,std::string>> flagOverrideInputSnapshot(){
+    std::lock_guard lock(flagOverrideLock);
+    std::vector<std::pair<unsigned,std::string>> result;
+    result.reserve(flagOverrides.size());
+    for(auto& [country,image]:flagOverrides){
+        auto it=flagOverrideInputs.find(country);
+        if(it!=flagOverrideInputs.end()) result.emplace_back(country,it->second);
+    }
+    return result;
 }
 
 } // namespace flags

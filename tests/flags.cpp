@@ -5,6 +5,8 @@
 #include <cstdarg>
 
 namespace v2 {
+void resetCountryNameOverrides(){}
+void applyPendingCountryOverrides(Ptr){}
 void log(const char* fmt,...){
     va_list ap;
     va_start(ap,fmt);
