@@ -2,6 +2,7 @@
 #include "government_flags.h"
 #include <wrl/client.h>
 #include <cmath>
+#include <unordered_map>
 
 namespace v2 {
 namespace {
@@ -38,6 +39,11 @@ std::vector<string> governmentNames;
 std::vector<std::vector<unsigned>> routes;
 std::atomic<bool> published=false;
 unsigned installed=0;
+std::mutex flagOverrideLock;
+std::unordered_map<unsigned,fs::path> flagOverrides;
+std::atomic<bool> dynamicReady{false};
+std::atomic<unsigned> dynamicLayerIndex{0};
+std::atomic<Ptr> dynamicAtlas{0};
 
 fs::path locate(const fs::path& owner,const string& file){
     auto relative=flags::relativeAsset(wide(file));
@@ -63,58 +69,71 @@ bool validImage(const fs::path& image){
 void planLayers(Ptr world,Ptr governments,unsigned count){
     layers.clear();
     routes.clear();
-    std::map<string,unsigned> governmentIds;
-    installed=0;
-    std::lock_guard lock(countryLock);
-    if(files.empty()) return;
-    governmentNames.assign(count,{});
-    for(unsigned i=1;i<count;i++){
-        Ptr gov=at(governments+i*4);
-        if(!gov || at(gov+0x40)>=count) continue;
-        const unsigned id=at(gov+0x40);
-        governmentNames[id]=govName(gov);
-        governmentIds[governmentNames[id]]=id;
+    dynamicReady.store(false,std::memory_order_release);
+    dynamicAtlas.store(0,std::memory_order_release);
+    {
+        std::lock_guard lock(flagOverrideLock);
+        flagOverrides.clear();
     }
+    resetCountryNameOverrides();
+    std::lock_guard lock(countryLock);
+    installed=0;
     const unsigned size=at(world);
     routes.resize(size);
-    for(unsigned i=1;i<size;i++){
-        Ptr country=at(at(world+4)+i*4);
-        if(!country) continue;
-        string tag((const char*)(country+0x1c),3);
-        auto key=tags.find(lower(tag));
-        if(key==tags.end()) continue;
-        auto item=files.find(key->second);
-        if(item==files.end()) continue;
-        auto& def=item->second;
-        // Repeated declarations for the same pair: the last one takes precedence.
-        std::map<unsigned,fs::path> choices;
-        for(auto& r:def.rules){
-            auto gov=governmentIds.find(r.government);
-            if(gov==governmentIds.end() || gov->second>=count){
-                log("government_flag: %s unknown government '%s', using native flag",tag.c_str(),r.government.c_str());
-                continue;
-            }
-            auto image=locate(def.folder,r.file);
-            if(image.empty() || !validImage(image)){
-                log("government_flag: %s / %s file missing or invalid '%s', using native flag",
-                    tag.c_str(),r.government.c_str(),r.file.c_str());
-                image.clear();
-            }
-            choices[gov->second]=std::move(image);
+    if(!files.empty()){
+        std::map<string,unsigned> governmentIds;
+        governmentNames.assign(count,{});
+        for(unsigned i=1;i<count;i++){
+            Ptr gov=at(governments+i*4);
+            if(!gov || at(gov+0x40)>=count) continue;
+            const unsigned id=at(gov+0x40);
+            governmentNames[id]=govName(gov);
+            governmentIds[governmentNames[id]]=id;
         }
-        std::map<fs::path,std::vector<unsigned>> images;
-        for(auto& [id,image]:choices) if(!image.empty()) images[image].push_back(id);
-        if(images.empty()) continue;
-        routes[i].resize(count);
-        // Countries share each layer. One tag using the same image for
-        // several governments needs only one tile in that layer.
-        size_t level=0;
-        for(auto& [image,ids]:images){
-            if(level==layers.size()) layers.emplace_back();
-            layers[level++].push_back({i,tag,image,std::move(ids)});
+        for(unsigned i=1;i<size;i++){
+            Ptr country=at(at(world+4)+i*4);
+            if(!country) continue;
+            string tag((const char*)(country+0x1c),3);
+            auto key=tags.find(lower(tag));
+            if(key==tags.end()) continue;
+            auto item=files.find(key->second);
+            if(item==files.end()) continue;
+            auto& def=item->second;
+            // Repeated declarations for the same pair: the last one takes precedence.
+            std::map<unsigned,fs::path> choices;
+            for(auto& r:def.rules){
+                auto gov=governmentIds.find(r.government);
+                if(gov==governmentIds.end() || gov->second>=count){
+                    log("government_flag: %s unknown government '%s', using native flag",tag.c_str(),r.government.c_str());
+                    continue;
+                }
+                auto image=locate(def.folder,r.file);
+                if(image.empty() || !validImage(image)){
+                    log("government_flag: %s / %s file missing or invalid '%s', using native flag",
+                        tag.c_str(),r.government.c_str(),r.file.c_str());
+                    image.clear();
+                }
+                choices[gov->second]=std::move(image);
+            }
+            std::map<fs::path,std::vector<unsigned>> images;
+            for(auto& [id,image]:choices) if(!image.empty()) images[image].push_back(id);
+            if(images.empty()) continue;
+            routes[i].resize(count);
+            // Countries share each layer. One tag using the same image for
+            // several governments needs only one tile in that layer.
+            size_t level=0;
+            for(auto& [image,ids]:images){
+                if(level==layers.size()) layers.emplace_back();
+                layers[level++].push_back({i,tag,image,std::move(ids)});
+            }
         }
     }
-    log("government_flag: %zu country files, %zu extra flag maps",files.size(),layers.size());
+    const unsigned staticLayers=static_cast<unsigned>(layers.size());
+    // One empty neutral-layout atlas is always appended for change_tag_flag.
+    // It gives every country a private tile without overwriting native atlases.
+    layers.emplace_back();
+    dynamicLayerIndex.store(count+staticLayers,std::memory_order_release);
+    log("government_flag: %zu country files, %u extra flag maps (+1 runtime override)",files.size(),staticLayers);
 }
 
 // The stock grid uses 1-based country IDs. Its cell width can differ from the
@@ -134,6 +153,29 @@ bool tileRect(Ptr atlas,unsigned country,const D3DSURFACE_DESC& desc,RECT& dest)
     auto w=LONG(desc.Width/cols),h=LONG(desc.Height/rows);
     dest={x,y,x+w,y+h};
     return dest.right<=LONG(desc.Width) && dest.bottom<=LONG(desc.Height);
+}
+
+bool loadFlagTile(Ptr atlas,unsigned country,const fs::path& image){
+    if(!atlas) return false;
+    auto tex=at<IDirect3DTexture9*>(atlas);
+    if(!tex) return false;
+    using Load=HRESULT(WINAPI*)(IDirect3DSurface9*,const PALETTEENTRY*,const RECT*,LPCWSTR,const RECT*,DWORD,D3DCOLOR,void*);
+    auto load=(Load)GetProcAddress(GetModuleHandleW(L"d3dx9_41.dll"),"D3DXLoadSurfaceFromFileW");
+    ComPtr<IDirect3DSurface9> surface;
+    D3DSURFACE_DESC desc{};
+    if(!load || FAILED(tex->GetSurfaceLevel(0,&surface)) || FAILED(surface->GetDesc(&desc))) return false;
+    RECT r{};
+    if(!tileRect(atlas,country,desc,r)) return false;
+    return SUCCEEDED(load(surface.Get(),nullptr,&r,image.c_str(),nullptr,3,0,nullptr));
+}
+
+void applyDynamicOverrides(Ptr atlas){
+    if(!atlas) return;
+    std::lock_guard lock(flagOverrideLock);
+    for(auto& [country,image]:flagOverrides){
+        if(!loadFlagTile(atlas,country,image))
+            log("change_tag_flag: failed to restore flag for country %u from %ls",country,image.c_str());
+    }
 }
 
 void populate(Ptr renderer,unsigned index,const Layer& layer){
@@ -204,6 +246,18 @@ Ptr nextFlagLayer(Ptr renderer,unsigned next,unsigned nativeCount) noexcept{
             planLayers(world,govs,nativeCount);
             if(layers.empty()) return 0;
         }else if(done<=layers.size()) populate(renderer,next-1,layers[done-1]);
+        if(!layers.empty() && done==layers.size()){
+            auto list=at(renderer+0x6bd6c);
+            if(list && next<=(at(renderer+0x6bd70)-list)/4){
+                Ptr atlas=at(list+(next-1)*4);
+                dynamicAtlas.store(atlas,std::memory_order_release);
+                dynamicReady.store(atlas!=0,std::memory_order_release);
+                applyDynamicOverrides(atlas);
+                log("change_tag_flag: runtime flag layer %u ready (atlas=%08X tex=%08X)",
+                    next-1,static_cast<unsigned>(atlas),
+                    atlas?static_cast<unsigned>(at<Ptr>(atlas)):0u);
+            }
+        }
         if(done<layers.size()){
             Ptr neutral=at(govs);
             if(!neutral || at(neutral+0x40)!=0 || at(neutral+0x70)!=0) return 0;
@@ -217,10 +271,67 @@ Ptr nextFlagLayer(Ptr renderer,unsigned next,unsigned nativeCount) noexcept{
 }
 
 unsigned flagLayer(Ptr country,Ptr government) noexcept{
-    if(!published.load(std::memory_order_acquire) || !government) return 0;
+    if(!country) return 0;
     unsigned c=at(country+0x20);
+    {
+        std::lock_guard lock(flagOverrideLock);
+        if(!flagOverrides.empty() && flagOverrides.find(c)!=flagOverrides.end() &&
+           dynamicReady.load(std::memory_order_acquire))
+            return dynamicLayerIndex.load(std::memory_order_acquire);
+    }
+    if(!published.load(std::memory_order_acquire) || !government) return 0;
     if(c>=routes.size() || routes[c].empty()) return 0;
     unsigned id=at(government+0x40);
     return id<routes[c].size()?routes[c][id]:0;
 }
+
+namespace flags {
+
+bool setCountryFlagOverride(unsigned country,const std::string& file,
+                            const std::vector<fs::path>& roots,std::string& error){
+    if(!country){
+        error="country index is invalid";
+        return false;
+    }
+    auto relative=flags::relativeAsset(wide(file));
+    if(relative.empty()){
+        error="invalid flag path '"+file+"'";
+        return false;
+    }
+    fs::path image;
+    std::error_code ec;
+    for(const auto& baseDir:roots){
+        if(baseDir.empty()) continue;
+        auto candidate=baseDir/relative;
+        if(fs::is_regular_file(candidate,ec)){
+            image=candidate;
+            break;
+        }
+    }
+    if(image.empty()){
+        error="flag file not found '"+file+"'";
+        return false;
+    }
+    if(!validImage(image)){
+        error="invalid flag image '"+file+"'";
+        return false;
+    }
+    std::lock_guard lock(flagOverrideLock);
+    Ptr atlas=dynamicAtlas.load(std::memory_order_acquire);
+    if(dynamicReady.load(std::memory_order_acquire) && atlas &&
+       !loadFlagTile(atlas,country,image)){
+        error="failed to load flag image '"+file+"'";
+        return false;
+    }
+    flagOverrides[country]=image;
+    return true;
+}
+
+bool clearCountryFlagOverride(unsigned country){
+    std::lock_guard lock(flagOverrideLock);
+    flagOverrides.erase(country);
+    return true;
+}
+
+} // namespace flags
 }

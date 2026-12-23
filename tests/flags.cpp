@@ -76,7 +76,8 @@ int run(){
         ENG="countries/United Kingdom.txt" RUS="countries/Russia.txt" FRA="countries/France.txt"
     )",edits);
     planLayers((Ptr)world,(Ptr)govs,4);
-    assert(layers.empty() && !flagLayer((Ptr)&eng,(Ptr)&mon));
+    assert(layers.size()==1 && layers[0].empty() && dynamicLayerIndex==4);
+    assert(!flagLayer((Ptr)&eng,(Ptr)&mon));
     inspectCountryFile(root/"common/countries/Russia.txt",R"(
         government_flag={ government_type=monarchy flag_file=FRA }
         government_flag={ government_type=monarchy flag_file=JAP }
@@ -89,7 +90,7 @@ int run(){
         government_flag={ government_type=monarchy flag_file=JAP }
     )",edits);
     planLayers((Ptr)world,(Ptr)govs,4);
-    assert(layers.size()==2);
+    assert(layers.size()==3 && layers[2].empty() && dynamicLayerIndex==6);
     TestMap original,one,two;
     for(auto m:{&original,&one,&two}) m->init(dev.Get());
     Ptr maps[]={(Ptr)&original,(Ptr)&original,(Ptr)&original,(Ptr)&original,(Ptr)&one,(Ptr)&two};

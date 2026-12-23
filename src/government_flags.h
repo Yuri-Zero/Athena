@@ -79,7 +79,7 @@ inline fs::path relativeAsset(std::wstring s){
     for(const auto& part:fs::path(s)){
         const auto& name=part.native();
         if(name==L".") continue;
-        if(name.empty() || name.back()==L'.' || name.back()==L' ') return {};
+        if(name==L".." || name.empty() || name.back()==L'.' || name.back()==L' ') return {};
         path/=part;
     }
     if(path.empty() || path.has_root_path()) return {};
@@ -90,4 +90,7 @@ inline fs::path relativeAsset(std::wstring s){
     if(_wcsicmp(path.begin()->c_str(),L"gfx")) path=fs::path(L"gfx/flags")/path;
     return path;
 }
+bool setCountryFlagOverride(unsigned country,const std::string& file,
+                            const std::vector<fs::path>& roots,std::string& error);
+bool clearCountryFlagOverride(unsigned country);
 }

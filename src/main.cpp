@@ -41,6 +41,8 @@ bool patch(void* location,const void* data,size_t bytes){
 static std::mutex filesLock;
 static std::map<int,Config> configs;
 static std::map<HANDLE,Source> watched;
+static std::mutex assetRootsLock;
+static std::vector<fs::path> assetRoots;
 Config config(int id){
     std::lock_guard lock(filesLock);
     auto it=configs.find(id);
@@ -57,6 +59,29 @@ fs::path asset(const Config& cfg,string_view path){
     }
     log("media missing: %.*s",(int)path.size(),path.data());
     return {};
+}
+static void rememberAssetRoot(const fs::path& path){
+    if(path.empty()) return;
+    std::lock_guard lock(assetRootsLock);
+    if(std::find(assetRoots.begin(),assetRoots.end(),path)==assetRoots.end())
+        assetRoots.push_back(path);
+}
+std::vector<fs::path> scriptAssetRoots(){
+    std::vector<fs::path> result;
+    auto add=[&](const fs::path& path){
+        if(path.empty() || std::find(result.begin(),result.end(),path)!=result.end()) return;
+        result.push_back(path);
+    };
+    {
+        std::lock_guard lock(assetRootsLock);
+        for(auto& path:assetRoots) add(path);
+    }
+    {
+        std::lock_guard lock(filesLock);
+        for(auto& [id,cfg]:configs) add(cfg.folder);
+    }
+    add(root);
+    return result;
 }
 static void inspect(HANDLE h,const wchar_t* path){
     auto ext=wcsrchr(path,L'.');
@@ -75,6 +100,11 @@ static void inspect(HANDLE h,const wchar_t* path){
     if(csv){
         if(_wcsicmp(dir.filename().c_str(),L"localisation")) return;
     }else if(!events && !decisions && !onActions && !country) return;
+    if(txt){
+        fs::path assetRoot=dir.parent_path();
+        if(country) assetRoot=dir.parent_path().parent_path();
+        rememberAssetRoot(assetRoot);
+    }
     LARGE_INTEGER size;
     if(!GetFileSizeEx(h,&size)||size.QuadPart<=0||size.QuadPart>64*1024*1024) return;
     HANDLE mapping=CreateFileMappingW(h,nullptr,PAGE_READONLY,0,0,nullptr);
@@ -207,8 +237,9 @@ static bool init(){
     installSubUnitEffect();
     installRulingParty();
     installBuildFactoryState();
+    installCountryCustomization();
     installDynamicNames();
-    log("V2Extend 0.13.1 / 3.04 CN active (Athena, all features on)");
+    log("V2Extend 0.14.0 / 3.04 CN active (Athena, all features on)");
     return true;
 }
 }
@@ -220,7 +251,7 @@ static int ATHENA_CALL activate(const AthenaHostV1* host){
 }
 extern "C" const AthenaPluginV1* ATHENA_CALL AthenaPluginQuery(){
     static const AthenaPluginV1 plugin{
-        sizeof(AthenaPluginV1),ATHENA_ABI_V1,"V2Extend","0.13.1",activate
+        sizeof(AthenaPluginV1),ATHENA_ABI_V1,"V2Extend","0.14.0",activate
     };
     return &plugin;
 }

@@ -2,7 +2,9 @@
 
 雅典娜平台是一个由鸽王尤里零借助AI开发出来的，旨在更好的服务维多利亚2MODDER而开发出来的拓展引擎。 其采用注入DLL的形式为维多利亚2增加了更多便于MOD制作的接口功能。
 
-安装方法：将Athena.dll Athena.ini AthenaLauncher.exe Athena文件夹放入到维多利亚3.04的文件夹内
+> 当前版本：V2Extend 0.14.0（2026-12-24），新增 `change_country_name` 与 `change_tag_flag` 两个效果。
+
+安装方法：将 Athena.dll、Athena.ini、AthenaLauncher.exe 和 Athena 文件夹放入维多利亚2 3.04的游戏目录。
 
 如何使用：
 
@@ -23,6 +25,9 @@
 - [指定执政党](#指定执政党)
 - [在指定地区兴建工厂](#在指定地区兴建工厂)
 - [动态地名](#动态地名)
+- [运行时修改国名与国旗](#运行时修改国名与国旗)
+- [构建与开发](#构建与开发)
+- [版本记录](#版本记录)
 
 ## 详细介绍
 
@@ -333,24 +338,11 @@ AUS = {
 
   - 1836 年开局，奥地利与比利时已解锁 fort/naval_base，比利时已解锁 railroad，奥地利尚无 `experimental_railroad`；且科技等级上限均为 1（AUS 铁路为 0）。因此 1836 年新建到 1 级可成功，**同一建筑第二次升级会因科技等级上限被拒绝**；研究对应的 `max_fort`/`max_naval_base`/`max_railroad` 科技后才能继续升级。奥地利铁路在 1836 年不会建造并记录未解锁日志；比利时铁路可以建。以上是原版科技门槛，不是需要额外打开的新开关。
 
-    ### 
-
 ### 动态地名
 
 在EU4中，不同文化的国家占领不同省份时，会根据国家的主流文化对地名进行动态变更。现在你在V2中也可以这么做了。
 
 只需要新建一个csv文件，并按照文化名_省份代码或者文化名\_地区代码的格式进行编写。就可以指定主流文化为该文化的国家，占领该地块后应有的名字。
-
-如：
-
-```
-czech_625;【捷克】布拉格;;;;;;;;;;;;x###注意不是czech_PROV_625
-czech_AUS_625;【捷克】波希米亚;;;;;;;;;;;;x
-wallonian_BEL_394;【瓦隆】瓦隆;;;;;;;;;;;;x
-north_german_BEL_394;【北德】瓦隆;;;;;;;;;;;;x
-```
-
-需要注意：1.文化名必须是cultures.txt里有的
 
 原生 `change_province_name` 在动态键有效时会被动态名覆盖；回退时恢复原生名。
 
@@ -358,3 +350,116 @@ north_german_BEL_394;【北德】瓦隆;;;;;;;;;;;;x
 
 REB、无主、`noculture`、缺键、空值、`*`、空白 → 回退原版。
 
+#### 键格式与编写规则
+
+- **省份键**：`<文化内部键>_<数字省份ID>`，例如 `czech_625`、`south_german_619`。
+- **地区/州键**：`<文化内部键>_<regionKey>`，例如 `czech_AUS_625`、`wallonian_BEL_394`、`north_german_BEL_394`。这里的 `AUS_625`、`BEL_394` 是 `map/region.txt` 中的地区键，不是数字地区索引。
+- **文化键**必须是 `common/cultures.txt` 里的内部键，例如 `south_german`、`north_german`、`wallonian`、`czech`、`polish`；不是本地化显示名（如“捷克”），也不是文化组名（如 `germanic`）。键区分大小写。
+- 在 Mod 的 `localisation/` 目录下新建一个会被游戏加载的 `*.csv`（建议用独立文件名，如 `zz_dynamic_names.csv`），按原版 CSV 的 GBK/CP936 编码和分号列格式写入。**每个 CSV 的第一行会被游戏加载器忽略**，所以第一行请写成表头/注释，真实键从第二行开始：
+
+```csv
+#dynamic_names;English;French;German;;Spanish;;;;;;;;x
+czech_625;【捷克】布拉格;;;;;;;;;;;;x
+czech_AUS_625;【捷克】波希米亚;;;;;;;;;;;;x
+wallonian_BEL_394;【瓦隆】瓦隆;;;;;;;;;;;;x
+north_german_BEL_394;【北德】瓦隆;;;;;;;;;;;;x
+```
+
+如果直接把 `czech_625` 写在文件第一行，这个键会静默失效。
+
+#### 显示与刷新
+
+- 动态键存在时，**整段替换**该省/地区名。分裂地区（如 `BEL_394` 同时有 BEL、LUX 的省份，`AUS_702` 有 AUS、KRA 的省份）按各州的实际归属国（state owner）的主体文化分别取名，**不再保留**原版“国名 + 空格”前缀。`$REGIONNAME$` 等没有独立 state owner 的路径以地区首省所属州的主体文化近似。
+- 地图省名标签在进入地图约 1.5 秒后开始检查，每 500 毫秒更新一次有变化的标签，并保留标签原有的坐标、角度和缩放。缩放、平移或重建标签后也会重新应用动态名。
+- 自 V2Extend 0.13.1 起不再把动态名写入省份模板。没有动态键、值为空或主体文化不匹配时显示原生省名/模板名；玩家或脚本通过 `change_province_name`、`change_region_name` 设置的名字在动态键失效后会重新显示。
+- 当前只覆盖 `$PROVINCENAME$`、`$STATE$`/`$STATENAME$`、`$REGIONNAME$`、省/州面板和地图省名等名称显示。极少数只走 region-only getter 的州 tooltip 可能按地区首省所属州的主体文化显示，而不是 state owner。
+- 本汉化版的地图字体缺少 `【】`，地图上的动态省名会把它们显示为 `[]`；其他面板和事件仍按 CSV 原文显示。
+
+### 运行时修改国名与国旗
+
+V2Extend 0.14.0 新增两个通用效果：`change_country_name`（修改国名）和 `change_tag_flag`（修改国旗）。它们作用于当前国家作用域，在事件或决议执行时修改本局游戏内的显示，并在事件窗口/选项提示中生成可见的说明文字。两个效果都只在当前游戏进程内有效，不写入存档。
+
+#### 修改国名：change_country_name
+
+```txt
+country_event = {
+    id = 990100
+    ...
+    immediate = {
+        AUS = {
+            change_country_name = "奥地利帝国"
+        }
+    }
+    option = { name = "MY_OPTION" }
+}
+```
+
+- 参数是**字面文本**，不是本地化键：写 `change_country_name = "中华帝国"` 就会显示中文国名，不需要新建本地化 CSV。文本包含空格或中文时请使用英文双引号；引号只是脚本分隔符，不属于国名。
+- 作用于当前国家作用域。可以用 `AUS = { ... }` 指定奥地利、`RUS = { ... }` 指定俄罗斯；不要写进 `history/countries`，事件、决议和 `on_actions` 的效果块中可以使用。
+- `change_country_name = ""` 清除该国的运行时覆盖，恢复原版按当前政体旗型查表得到的默认国名。国名文本不会裁剪首尾空格，只有空字符串 `""` 才表示恢复；纯空格不会被当作空值。
+- 效果会在事件窗口/选项提示中显示一行说明：`XX变更国名为: 新文本`。`XX` 是修改前的当前国名，例如 `俄罗斯帝国变更国名为: Test Country`；如果上一事件已经把国名改成 `Test Country`，下一事件会显示 `Test Country变更国名为: 中华帝国`。使用 `""` 恢复时显示 `XX恢复默认国名`。
+- 推荐事件脚本使用 UTF-8 保存。合法 UTF-8 会被转换成游戏显示需要的 CP936；中文国名已在实机验证。极少数 CP936 字节对同时也符合 UTF-8 编码，可能被按 UTF-8 解释，因此非 ASCII 文本建议统一用 UTF-8 编写。
+- 误写成 `change_country_name = { ... }` 时该效果不会执行；插件会完整跳过这个块，后续同级效果继续执行。
+- 这是运行时国名显示，不是本地化修改：`$COUNTRY_ADJ$`（国名形容词）和少数直接读取旧国名格式器的界面仍保持原版。
+
+#### 修改国旗：change_tag_flag
+
+```txt
+AUS = {
+    change_tag_flag = "AUS_empire.tga"
+}
+```
+
+- 参数是图片文件路径。路径规则与 `government_flag` 一致：可以直接写 `gfx/flags/` 下的文件名或相对路径（如 `AUS_empire.tga`、`special/AUS.png`），也可以写以 `gfx/` 开头的路径；没有扩展名时自动补 `.tga`。支持 `.tga`、`.png`、`.dds`、`.bmp`。
+- 图片会先在当前 Mod 根目录查找，再查找游戏根目录。相对路径不允许包含 `..`、盘符、绝对路径或 UNC 路径。建议使用 93×64 的 TGA；图像会按格缩放绘入该国的国旗格。
+- **运行时覆盖优先于静态的 `government_flag`。** `change_tag_flag = ""`（或裁剪后为空的纯空白）会清除覆盖，回退到当前政体的 `government_flag` 规则或原版旗帜；只要覆盖还在，更换政体时仍显示这面运行时国旗。
+- 文件不存在、路径非法或图片损坏时，本次执行失败并记录日志，不会崩溃，也不会替换掉旧的有效旗帜。
+- 效果会在事件窗口/选项提示中显示一行说明：`XX变更国旗`；使用 `""` 恢复时显示 `XX恢复默认国旗`。说明行不显示文件名。
+- 误写成 `change_tag_flag = { ... }` 时该效果不会执行，块会完整跳过，后续同级效果继续执行。
+
+#### 同时修改国名与国旗
+
+在同一个 `AUS = { ... }` 中依次写入两个效果即可；执行顺序与书写顺序一致，事件窗口中会显示两行说明：
+
+```txt
+AUS = {
+    change_country_name = "奥地利帝国"
+    change_tag_flag = "AUS_empire.tga"
+}
+```
+
+例如原国名为“中华帝国”时，实机显示为：
+
+```text
+中华帝国变更国名为: Athena QA Realm
+中华帝国变更国旗
+```
+
+![修改国名后的效果说明](docs/images/readme/change-country-name-description.png)
+
+![同一事件同时修改国名和国旗的两行说明](docs/images/readme/change-country-name-and-flag.png)
+
+其他注意事项：
+
+- 这两个效果由 **Athena 启动并启用的 V2Extend 0.14.0** 提供；未安装插件时原版不认识这两个关键字，需要兼容未安装插件的环境时请把使用它们的事件/决议做成可选内容。
+- 覆盖只保存在进程内存中，不随存档保存；重启游戏或读档、重新进入地图后会恢复原版国名和国旗。它们不修改磁盘脚本、原版图片或本地化文件。
+- 可以继续使用 `custom_effect_tooltip = 本地化键` 为事件补充额外提示；新效果本身已自带上面的一行说明，不需要再为它们编写本地化键。
+- 本页的两张截图取自隔离 QA 副本的实机运行；完整实现、日志与已知限制记录在本地发布文档中（不随源码仓库发布）。
+
+## 构建与开发
+
+- 使用 Visual Studio 的 C++ x86 构建工具，在仓库根目录运行 `build.cmd`。脚本会编译加载器、示例插件、V2Extend 和启动器，产物输出到 `dist/`，并运行 `tests/test.cpp` 的单元测试。
+- 另行运行 `tests/flags.cmd` 可执行 `tests/flags.cpp` 的国旗图层布局与 D3D9 像素测试（需要 `build/qa` 下的测试资源）。该测试覆盖静态 `government_flag` 图层、动态层索引和运行时国旗所用的 D3D 表面。
+- 主要源码：`src/country_customization.cpp` 负责 `change_country_name` / `change_tag_flag` 的效果、说明与国名查表 hook；`src/government_flags.cpp` 负责国旗图层与动态覆盖；`src/dynamic_names.cpp` 负责按文化查询动态地名；`src/build_factory_state.cpp` 负责指定地区建厂；`src/ruling_party.cpp` 负责执政党与效果工厂分发。
+- `dist/Athena/plugins/V2Extend.dll` 是插件本体；`Athena-1.0.zip` 是包含加载器与 V2Extend 的发布包。
+
+## 版本记录
+
+- **V2Extend 0.14.0**（2026-12-24）：新增 `change_country_name`、`change_tag_flag` 及事件窗口中的可见说明文字；补充国名/国旗运行时覆盖在重新进入地图时的清理。
+- **V2Extend 0.13.1**（2026-12-23）：动态省名/地区名的地图标签刷新，保留标签坐标、角度和缩放；不再写入省份模板。
+- **V2Extend 0.13.0**：按归属者主体文化自动切换动态省名、地区名。
+- **V2Extend 0.12.0**：`build_factory_in_state` 支持 `fort` / `naval_base` / `railroad`。
+- **V2Extend 0.11.0**：新增 `build_factory_in_state`，可在指定州兴建工厂。
+- **V2Extend 0.10.0**：新增 `ruling_party_name` 执政党效果与条件。
+- **V2Extend 0.9.0**：新增按国家、政体定制国旗的 `government_flag`。
+- **V2Extend 0.8.0**：新增 `custom_effect_tooltip` 与 `hidden_effect`。

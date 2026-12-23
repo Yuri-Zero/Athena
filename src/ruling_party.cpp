@@ -15,6 +15,7 @@ uintptr_t g_rp_format_description = 0;
 uintptr_t g_rp_desc_name = 0;
 uintptr_t g_rp_desc_key = 0;
 extern void* g_build_effect_creator;
+extern void* g_country_effect_creator;
 }
 
 namespace v2 {
@@ -221,6 +222,11 @@ void* __cdecl createRulingEffect(void* parent, void* node) {
 void* __cdecl effectFactoryDispatch(void* parent, void* node) {
     try {
         if (isRulingPartyName(node)) return createRulingEffect(parent, node);
+        if (g_country_effect_creator) {
+            using CreatorFn = void* (__cdecl*)(void*, void*);
+            auto creator = reinterpret_cast<CreatorFn>(g_country_effect_creator);
+            if (void* object = creator(parent, node)) return object;
+        }
         if (g_build_effect_creator) {
             using CreatorFn = void* (__cdecl*)(void*, void*);
             auto creator = reinterpret_cast<CreatorFn>(g_build_effect_creator);
