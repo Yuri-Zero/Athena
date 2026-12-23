@@ -1,0 +1,90 @@
+# Victoria II 3.04 CN / Athena / V2Extend >= 0.7.2. Save this file as GBK.
+# Only the one owned province that is the current Russian capital can match.
+# Repeat the state guards inside the effects for console calls and queued events.
+country_event = {
+    id = 998875
+    title = "ATH_RA_RISE_TITLE"
+    desc = "ATH_RA_RISE_DESC"
+    picture = "Revolution"
+    is_triggered_only = yes
+
+    option = {
+        name = "ATH_RA_RISE_OK"
+        random_owned = {
+            limit = {
+                is_capital = yes
+                owner = {
+                    tag = RUS
+                    NOT = { has_country_flag = ath_ra_raised }
+                }
+            }
+            sub_unit = { type = irregular  value = current unit_value = 1500 }
+            sub_unit = { type = infantry   value = current unit_value = 1500 }
+            sub_unit = { type = guard      value = current unit_value = 1500 }
+            sub_unit = { type = cavalry    value = current unit_value = 1500 }
+            sub_unit = { type = cuirassier value = current unit_value = 1500 }
+            sub_unit = { type = dragoon    value = current unit_value = 1500 }
+            sub_unit = { type = hussar     value = current unit_value = 1500 }
+            sub_unit = { type = artillery  value = current unit_value = 1500 }
+            sub_unit = { type = engineer   value = current unit_value = 1500 }
+            sub_unit = { type = tank       value = current unit_value = 1500 }
+            sub_unit = { type = plane      value = current unit_value = 1500 }
+            owner = {
+                define_general = {
+                    name = "Ã×¹þÒÁ¶û¡¤Í¼¹þÇÐ·òË¹»ù"
+                    personality = brilliant
+                    background = innovative_tactician
+                }
+                define_general = {
+                    name = "Ô¼ÄÉ¡¤ÑÅ»ù¶û"
+                    personality = inspiring
+                    background = natural_born_leader
+                }
+                define_general = {
+                    name = "Ò®ÂÞÄáÄ·¡¤ÎÚ²©ÁÐÎ¬Ææ"
+                    personality = disciplined
+                    background = school_of_firepower
+                }
+                define_general = {
+                    name = "°Â¹ÅË¹ÌØ¡¤¿Æ¶û¿Ë"
+                    personality = coolminded
+                    background = war_college
+                }
+                set_country_flag = ath_ra_raised
+            }
+        }
+    }
+}
+
+country_event = {
+    id = 998876
+    title = "ATH_RA_TRIAL_TITLE"
+    desc = "ATH_RA_TRIAL_DESC"
+    picture = "Execution"
+    is_triggered_only = yes
+    Superevent = yes
+    SuperEventStyle = "LastRollCall"
+    SuperEventpicture = "media/last_roll_call.png"
+    SuperEventVoice = "media/last_roll_call.mp3"
+
+    option = {
+        name = "ATH_RA_TRIAL_OK"
+        random_owned = {
+            limit = {
+                is_capital = yes
+                owner = {
+                    tag = RUS
+                    has_country_flag = ath_ra_raised
+                    NOT = { has_country_flag = ath_ra_purged }
+                }
+            }
+            owner = {
+                Kill_leader_name = "Ã×¹þÒÁ¶û¡¤Í¼¹þÇÐ·òË¹»ù"
+                Kill_leader_name = "Ô¼ÄÉ¡¤ÑÅ»ù¶û"
+                Kill_leader_name = "Ò®ÂÞÄáÄ·¡¤ÎÚ²©ÁÐÎ¬Ææ"
+                Kill_leader_name = "°Â¹ÅË¹ÌØ¡¤¿Æ¶û¿Ë"
+                set_country_flag = ath_ra_purged
+            }
+        }
+    }
+}

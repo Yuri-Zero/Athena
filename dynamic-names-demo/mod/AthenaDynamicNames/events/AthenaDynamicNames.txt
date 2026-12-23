@@ -1,0 +1,18 @@
+# Console test in a fresh 1836 Austria game. No automatic triggers.
+country_event = {
+    id = 990830
+    title = "ATHENA_NAMES_TITLE"
+    desc = "ATHENA_NAMES_CZECH"
+    is_triggered_only = yes
+    immediate = { AUS = { primary_culture = czech } }
+    option = { name = "ATHENA_NAMES_OK" }
+}
+
+country_event = {
+    id = 990832
+    title = "ATHENA_NAMES_TITLE"
+    desc = "ATHENA_NAMES_GERMAN"
+    is_triggered_only = yes
+    immediate = { AUS = { primary_culture = south_german } }
+    option = { name = "ATHENA_NAMES_OK" }
+}

@@ -1,0 +1,31 @@
+# Local build tree and test installations
+/build/
+/backups/
+/.devpkgs/
+/sdk/out/
+/__pycache__/
+**/__pycache__/
+*.py[cod]
+
+# Compiled binaries and debug symbols from build.cmd
+/dist/*.dll
+/dist/*.exe
+/dist/*.pdb
+/dist/Athena/
+*.obj
+*.pdb
+*.lib
+*.exp
+*.ilk
+
+# Packaged release archives
+*.zip
+
+# Local logs and editor/OS files
+*.log
+*.user
+.vs/
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini

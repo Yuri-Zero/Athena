@@ -1,0 +1,45 @@
+country_event = {
+    id = 998871
+    title = "V2E_NAME1"
+    desc = "V2E_DESC1"
+    picture = "airship"
+    trigger = { ai = no NOT = { has_country_flag = v2e_demo_seen } }
+    mean_time_to_happen = { days = 1 }
+    option = {
+        name = "V2E_OPT1"
+        EventOptionvoice = "media/chime.mp3"
+        set_country_flag = v2e_demo_seen
+        country_event = { id = 998872 days = 1 }
+    }
+}
+country_event = {
+    id = 998872
+    title = "V2E_NAME2"
+    desc = "V2E_DESC2"
+    is_triggered_only = yes
+    Superevent = yes
+    SuperEventStyle = "Dispatch"
+    SuperEventVoice = "media/bells.mp3"
+    SuperEventpicture = "gfx/pictures/events/airship.tga"
+    option = {
+        name = "V2E_OPT2"
+        EventOptionvoice = "media/chime.mp3"
+        country_event = { id = 998873 days = 1 }
+    }
+    option = { name = "V2E_END" }
+}
+country_event = {
+    id = 998873
+    title = "V2E_NAME3"
+    desc = "V2E_DESC3"
+    is_triggered_only = yes
+    Superevent = yes
+    SuperEventStyle = "Aurora"
+    SuperEventVoice = "media/bells.mp3"
+    SuperEventVidoe = "media/sky.mp4"
+    SuperEventpicture = "gfx/pictures/events/airship.tga"
+    option = {
+        name = "V2E_OPT3"
+        EventOptionvoice = "media/chime.mp3"
+    }
+}

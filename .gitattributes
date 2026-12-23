@@ -1,0 +1,3 @@
+# Preserve the original bytes of source files, legacy-encoded mod data,
+# CRLF scripts, and binary assets. Do not perform end-of-line conversion.
+* -text

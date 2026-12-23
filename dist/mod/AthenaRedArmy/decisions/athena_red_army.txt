@@ -1,0 +1,24 @@
+political_decisions = {
+    ath_ra_uprising = {
+        potential = {
+            tag = RUS
+            ai = no
+            NOT = { has_country_flag = ath_ra_raised }
+        }
+        allow = { always = yes }
+        effect = { country_event = 998875 }
+        ai_will_do = { factor = 0 }
+    }
+
+    ath_ra_purge = {
+        potential = {
+            tag = RUS
+            ai = no
+            has_country_flag = ath_ra_raised
+            NOT = { has_country_flag = ath_ra_purged }
+        }
+        allow = { always = yes }
+        effect = { country_event = 998876 }
+        ai_will_do = { factor = 0 }
+    }
+}
