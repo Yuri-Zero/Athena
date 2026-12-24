@@ -1,0 +1,16 @@
+country_event = {
+    id = 981617
+    title = "EVTNAME981617"
+    desc = "EVTDESC981617"
+    picture = "Administration"
+    is_triggered_only = yes
+
+    option = {
+        name = "EVTOPTA981617"
+        define_general = { historical_id = RUS_ORLOV }
+        define_admiral = { historical_id = RUS_SOKOLOV }
+    }
+    option = {
+        name = "EVTOPTB981617"
+    }
+}

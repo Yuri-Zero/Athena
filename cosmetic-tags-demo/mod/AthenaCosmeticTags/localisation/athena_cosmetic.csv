@@ -1,0 +1,7 @@
+#CODE;ENGLISH;FRENCH;GERMAN;;SPANISH;;;;;;;;x
+athena_cosmetic_soviet_title;采用苏联外观;;;;;;;;;;;;x
+athena_cosmetic_soviet_desc;替换国名、形容词、旗帜和地图颜色。国家代码与政体保持不变。;;;;;;;;;;;;x
+athena_cosmetic_name_title;仅使用俄罗斯联邦国名;;;;;;;;;;;;x
+athena_cosmetic_name_desc;换用只指定国名的预设，其他外观恢复为当前政体的默认值。;;;;;;;;;;;;x
+athena_cosmetic_restore_title;恢复默认国家外观;;;;;;;;;;;;x
+athena_cosmetic_restore_desc;移除当前预设，恢复本国默认的国名、形容词、国旗和地图颜色。;;;;;;;;;;;;x

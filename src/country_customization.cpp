@@ -1,6 +1,7 @@
 #include "v2.h"
-#include "government_flags.h"
+#include "cosmetic_tags.h"
 #include "ruling_party.h"
+#include "leader_runtime.h"
 #include <cstdint>
 #include <cstring>
 #include <string>
@@ -12,6 +13,7 @@
 // Globals referenced from the small naked assembly hooks below.
 extern "C" {
 uintptr_t g_cc_name_resume = 0;
+uintptr_t g_cc_adjective = 0;
 void* g_cc_name_dispatch = nullptr;
 void* g_country_effect_creator = nullptr;
 }
@@ -31,24 +33,22 @@ constexpr Ptr kCountryNameLookupResume = 0x55C915;
 constexpr Ptr kBlockReaderAddress = 0x9A2A90;
 constexpr Ptr kCNewsDescribeAddress = 0x88FC70;
 constexpr Ptr kGameFreeAddress = 0xAAE91B;
-constexpr string_view kSaveBlockMarker = "athena_v2extend_country_customization";
-
-std::mutex nameLock;
-std::map<unsigned,std::string> countryNames;
-std::map<Ptr,std::string> previousNames;
-struct PendingCountryOverride {
-    std::string tag;
-    std::string name;
-    std::string flag;
+using namespace cosmetic;
+struct Applied {
+    Selection selection;
+    Appearance display;
 };
+std::mutex appearanceLock;
+std::map<unsigned,Applied> active;
+std::atomic<bool> colorsDirty=false;
 std::mutex pendingLock;
-std::vector<PendingCountryOverride> pendingOverrides;
-alignas(8) Ptr nameVtable[16]{};
-alignas(8) Ptr flagVtable[16]{};
-alignas(8) Ptr discardVtable[16]{};
+SaveTransition saveTransition; // protected by pendingLock
+history::Roster pendingLeaders; // same token and file as the cosmetic records
+thread_local bool refreshHistoryRows=false;
+alignas(8) Ptr setVtable[16]{},dropVtable[16]{},discardVtable[16]{},triggerVtable[14]{};
 CNewsDescribeFn originalCNewsDescribe=nullptr;
-
-std::string currentCountryName(Ptr country);
+constexpr Ptr kRulingTriggerVtable=0xE304A0;
+constexpr Ptr kAdjectiveLookup=0x55CA60;
 
 struct TempGameString {
     alignas(8) unsigned char data[0x20]{};
@@ -113,128 +113,6 @@ std::string readGameString(Ptr object,uint32_t offset){
     return std::string(reinterpret_cast<const char*>(data),size);
 }
 
-std::string trim(string_view s){
-    size_t a=0,b=s.size();
-    while(a<b && (s[a]==' '||s[a]=='\t'||s[a]=='\r'||s[a]=='\n')) ++a;
-    while(b>a && (s[b-1]==' '||s[b-1]=='\t'||s[b-1]=='\r'||s[b-1]=='\n')) --b;
-    return std::string(s.substr(a,b-a));
-}
-
-std::string hexEncode(string_view bytes){
-    static constexpr char digits[]="0123456789ABCDEF";
-    std::string result;
-    result.reserve(bytes.size()*2);
-    for(unsigned char c:bytes){
-        result.push_back(digits[c>>4]);
-        result.push_back(digits[c&0x0F]);
-    }
-    return result;
-}
-
-bool hexDecode(string_view text,std::string& result){
-    if(text.empty() || text.size()%2 || text.size()>0x2000) return false;
-    auto value=[](char c)->int{
-        if(c>='0'&&c<='9') return c-'0';
-        if(c>='A'&&c<='F') return c-'A'+10;
-        if(c>='a'&&c<='f') return c-'a'+10;
-        return -1;
-    };
-    result.clear();
-    result.reserve(text.size()/2);
-    for(size_t i=0;i<text.size();i+=2){
-        int hi=value(text[i]),lo=value(text[i+1]);
-        if(hi<0||lo<0) return false;
-        result.push_back(static_cast<char>((hi<<4)|lo));
-    }
-    return true;
-}
-
-std::string buildSaveBlock(const std::vector<PendingCountryOverride>& entries){
-    std::string names,flags;
-    for(const auto& entry:entries){
-        if(!entry.name.empty()){
-            names+="\t\t"+entry.tag+"="+hexEncode(entry.name)+"\r\n";
-        }
-        if(!entry.flag.empty()){
-            flags+="\t\t"+entry.tag+"="+hexEncode(entry.flag)+"\r\n";
-        }
-    }
-    std::string block(kSaveBlockMarker);
-    block+="=\r\n{\r\n\tnames=\r\n\t{\r\n";
-    block+=names;
-    block+="\t}\r\n\tflags=\r\n\t{\r\n";
-    block+=flags;
-    block+="\t}\r\n}\r\n";
-    return block;
-}
-
-std::vector<PendingCountryOverride> parseSaveBlock(string_view data){
-    std::vector<PendingCountryOverride> result;
-    size_t pos=data.rfind(kSaveBlockMarker);
-    if(pos==string_view::npos) return result;
-    size_t lineEnd=data.find('\n',pos);
-    if(lineEnd==string_view::npos) return result;
-    std::string markerLine=trim(data.substr(pos,lineEnd-pos));
-    if(markerLine!=std::string(kSaveBlockMarker)+"=") return result;
-    std::map<std::string,PendingCountryOverride> entries;
-    int section=0;
-    size_t at=lineEnd+1;
-    while(at<data.size()){
-        size_t next=data.find('\n',at);
-        if(next==string_view::npos) next=data.size();
-        std::string line=trim(data.substr(at,next-at));
-        at=next+1;
-        if(line=="names="){ section=1; continue; }
-        if(line=="flags="){ section=2; continue; }
-        if(line.empty()||line=="{"||line=="}") continue;
-        if(!section) continue;
-        auto eq=line.find('=');
-        if(eq==std::string::npos) continue;
-        std::string key=trim(line.substr(0,eq));
-        std::string value=trim(line.substr(eq+1));
-        if(key.size()!=3 || value.empty() || key.find_first_of(" \t\r\n={}")!=std::string::npos) continue;
-        std::string decoded;
-        if(!hexDecode(value,decoded) || decoded.empty() || decoded.size()>0x1000) continue;
-        auto& entry=entries[key];
-        entry.tag=key;
-        if(section==1) entry.name=std::move(decoded);
-        else entry.flag=std::move(decoded);
-    }
-    result.reserve(entries.size());
-    for(auto& [tag,entry]:entries)
-        if(!entry.name.empty()||!entry.flag.empty()) result.push_back(std::move(entry));
-    return result;
-}
-
-bool stripSaveBlock(std::string& data){
-    size_t pos=data.rfind(kSaveBlockMarker);
-    if(pos==std::string::npos) return true;
-    if(pos>0 && data[pos-1]!='\n') return false;
-    size_t lineEnd=data.find('\n',pos);
-    if(lineEnd==std::string::npos) return false;
-    if(trim(string_view(data).substr(pos,lineEnd-pos))!=std::string(kSaveBlockMarker)+"=") return false;
-    size_t start=lineEnd+1;
-    while(start<data.size() && (data[start]==' '||data[start]=='\t'||data[start]=='\r'||data[start]=='\n')) ++start;
-    if(start>=data.size() || data[start]!='{') return false;
-    int depth=0;
-    bool quoted=false;
-    for(size_t i=start;i<data.size();++i){
-        char c=data[i];
-        if(quoted){ if(c=='"') quoted=false; continue; }
-        if(c=='"'){ quoted=true; continue; }
-        if(c=='{') ++depth;
-        else if(c=='}'){
-            if(--depth==0){
-                size_t end=i+1;
-                while(end<data.size() && (data[end]=='\r'||data[end]=='\n'||data[end]==' '||data[end]=='\t')) ++end;
-                data.erase(pos,end-pos);
-                return true;
-            }
-        }
-    }
-    return false;
-}
-
 // Script text is UTF-8 on disk, while the game's UI and name tables use the
 // system code page (CP936 for this 3.04 CN build). Invalid UTF-8 is kept as
 // already-CP936 input; a few CP936 byte pairs are also valid UTF-8 and are
@@ -253,70 +131,176 @@ std::string displayText(string_view raw){
     return result;
 }
 
-void countryTag(Ptr country,char tag[4]){
-    tag[0]=tag[1]=tag[2]=tag[3]=0;
-    if(!country) return;
-    for(int i=0;i<3;++i) tag[i]=static_cast<char>(at<uint8_t>(country+0x1C+i));
+// Definitions are data, not event script. Scan once after the game has
+// resolved its enabled mods, in reverse search order (base game first).
+const Catalog& definitions(bool fontPreview=false){
+    auto load=[](const std::vector<fs::path>& roots){
+        Catalog result;
+        for(auto it=roots.rbegin();it!=roots.rend();++it){
+            auto folder=(*it)/L"common"/L"cosmetic_tags";
+            std::error_code ec;
+            std::vector<fs::path> paths;
+            for(fs::directory_iterator file(folder,ec),end;!ec && file!=end;file.increment(ec)){
+                const auto& p=file->path();
+                if(!_wcsicmp(p.extension().c_str(),L".txt") && file->is_regular_file(ec)) paths.push_back(p);
+            }
+            std::sort(paths.begin(),paths.end());
+            for(auto& p:paths){
+                auto size=fs::file_size(p,ec);
+                std::ifstream in(p,std::ios::binary);
+                if(ec || !in || size>16*1024*1024){
+                    log("cosmetic_tag: cannot read %ls or file exceeds 16 MiB",p.c_str());
+                    continue;
+                }
+                string text((std::istreambuf_iterator<char>(in)),{});
+                parseDefinitions(text,result,[&](size_t pos,string_view id,const char* message){
+                    auto line=1+std::count(text.begin(),text.begin()+pos,'\n');
+                    log("cosmetic_tag: %ls(%d) '%.*s': %s",p.c_str(),int(line),int(id.size()),id.data(),message);
+                });
+            }
+        }
+        for(auto& [id,value]:result){
+            value.name=displayText(value.name);
+            value.adjective=displayText(value.adjective);
+        }
+        log("cosmetic_tag: loaded %zu preset(s)",result.size());
+        return result;
+    };
+    // Font loading can precede the final set of mod paths. Avoid freezing
+    // the gameplay catalog if more script roots become visible afterwards.
+    static const auto firstRoots=scriptAssetRoots();
+    static const auto initial=load(firstRoots);
+    if(fontPreview) return initial;
+    static const auto later=scriptAssetRoots();
+    if(later==firstRoots) return initial;
+    static const auto finalCatalog=load(later);
+    return finalCatalog;
 }
 
-void __fastcall nameExecuteHook(void* self,void* /*unused*/,void* context,void* /*param*/){
-    try{
-        Ptr country=contextCountry(context);
-        if(!self || !country){
-            log("change_country_name: no country in execution context");
-            return;
-        }
-        const unsigned index=at<uint32_t>(country+0x20);
-        if(!index){
-            log("change_country_name: country index is invalid");
-            return;
-        }
-        std::string raw=readGameString(reinterpret_cast<Ptr>(self)+0x20,0);
-        std::string name=displayText(raw);
-        std::string before=currentCountryName(country);
-        char tag[4]{};
-        countryTag(country,tag);
-        {
-            std::lock_guard lock(nameLock);
-            previousNames[reinterpret_cast<Ptr>(self)]=before;
-            if(name.empty()) countryNames.erase(index);
-            else countryNames[index]=name;
-        }
-        if(name.empty()) log("change_country_name: %s restored the default name",tag);
-        else log("change_country_name: %s -> '%s' (%zu bytes)",tag,name.c_str(),name.size());
-    }catch(...){
-        log("change_country_name: exception while changing name");
+// Use the per-country invalidation byte used by the native government
+// change (0x513C4F). On the next country-label pass 0x7DEF1A consumes it,
+// frees the old meshes, and lays out the new name via the regular getters.
+// Before the first render the table is empty and the engine starts it dirty.
+void invalidateAppearance(unsigned index,const Appearance& before,const Appearance& after){
+    if(before.color!=after.color) colorsDirty=true;
+    if(labelChanged(before,after)){
+        markCountryLabel(at<Ptr>(addr(0x1267970)),at<Ptr>(addr(0x1267974)),index);
     }
 }
 
-void __fastcall flagExecuteHook(void* self,void* /*unused*/,void* context,void* /*param*/){
-    try{
-        Ptr country=contextCountry(context);
-        if(!self || !country){
-            log("change_tag_flag: no country in execution context");
-            return;
+bool applySelection(unsigned index,const Selection& selection,string& error){
+    Applied next{selection,{}};
+    if(!selection.id.empty()){
+        const auto& catalog=definitions();
+        auto item=catalog.find(selection.id);
+        if(item==catalog.end()){
+            error="unknown preset '"+selection.id+"'";
+            return false;
         }
-        const unsigned index=at<uint32_t>(country+0x20);
-        if(!index){
-            log("change_tag_flag: country index is invalid");
-            return;
-        }
-        char tag[4]{};
-        countryTag(country,tag);
-        std::string file=trim(readGameString(reinterpret_cast<Ptr>(self)+0x20,0));
-        if(file.empty()){
-            flags::clearCountryFlagOverride(index);
-            log("change_tag_flag: %s restored the default flag",tag);
-            return;
-        }
-        std::string error;
-        if(flags::setCountryFlagOverride(index,file,scriptAssetRoots(),error))
-            log("change_tag_flag: %s -> '%s'",tag,file.c_str());
-        else
-            log("change_tag_flag: %s skipped: %s",tag,error.c_str());
-    }catch(...){
-        log("change_tag_flag: exception while changing flag");
+        next.display=item->second;
+    }else{
+        // 0.15 saved display bytes (CP936), not UTF-8 script literals.
+        next.display.name=selection.legacyName;
+        next.display.flag=selection.legacyFlag;
     }
+    // Validate and upload first. A bad preset must leave the previous
+    // appearance and the result of has_cosmetic_tag untouched.
+    auto roots=next.display.flag.empty()?std::vector<fs::path>{}:scriptAssetRoots();
+    std::lock_guard lock(appearanceLock);
+    if(!next.display.flag.empty()){
+        if(!flags::setCountryFlagOverride(index,next.display.flag,roots,error)){
+            if(!selection.id.empty() || next.display.name.empty()) return false;
+            log("cosmetic_tag: legacy flag skipped: %s",error.c_str());
+            next.display.flag.clear();
+        }
+    }
+    if(next.display.flag.empty()) flags::clearCountryFlagOverride(index);
+    auto old=active.find(index);
+    const Appearance defaults{};
+    invalidateAppearance(index,old==active.end()?defaults:old->second.display,next.display);
+    active.insert_or_assign(index,std::move(next));
+    return true;
+}
+
+void dropSelection(unsigned index){
+    std::lock_guard lock(appearanceLock);
+    auto it=active.find(index);
+    if(it==active.end()) return;
+    invalidateAppearance(index,it->second.display,{});
+    flags::clearCountryFlagOverride(index);
+    active.erase(it);
+}
+
+string effectValue(void* self){
+    return trim(readGameString(reinterpret_cast<Ptr>(self),0x20));
+}
+
+bool dropping(void* self){
+    return at<Ptr>(reinterpret_cast<Ptr>(self))==reinterpret_cast<Ptr>(&dropVtable[1]);
+}
+
+void __fastcall cosmeticExecute(void* self,void*,void* context,void*){
+    try{
+        auto country=contextCountry(context);
+        if(!self || !country) return;
+        unsigned index=at<unsigned>(country+0x20);
+        if(!index) return;
+        auto value=effectValue(self);
+        auto tag=reinterpret_cast<const char*>(country+0x1C);
+        if(dropping(self)){
+            if(lower(value)!="yes"){
+                log("drop_cosmetic_tag: expected yes for %.3s",tag);
+                return;
+            }
+            dropSelection(index);
+            log("drop_cosmetic_tag: %.3s restored",tag);
+            return;
+        }
+        string error;
+        if(!validId(value)){
+            log("set_cosmetic_tag: %.3s invalid preset ID",tag);
+            return;
+        }
+        if(applySelection(index,{value,{},{}},error))
+            log("set_cosmetic_tag: %.3s -> %s",tag,value.c_str());
+        else log("set_cosmetic_tag: %.3s skipped: %s",tag,error.c_str());
+    }catch(...){log("cosmetic_tag: failed to apply effect");}
+}
+
+bool __fastcall cosmeticCheck(void* self,void*,void* context){
+    try{
+        auto country=contextCountry(context);
+        if(!self || !country) return false;
+        auto id=trim(readGameString(reinterpret_cast<Ptr>(self),0x1C));
+        if(!validId(id)) return false;
+        std::lock_guard lock(appearanceLock);
+        auto it=active.find(at<unsigned>(country+0x20));
+        return it!=active.end() && it->second.selection.id==id;
+    }catch(...){return false;}
+}
+
+void assignFresh(void* out,string_view text){
+    auto dst=reinterpret_cast<Ptr>(out);
+    at<uint32_t>(dst+0x10)=0;
+    at<uint32_t>(dst+0x14)=15;
+    at<char>(dst)=0;
+    if(!text.empty()) reinterpret_cast<StringAssignFn>(addr(kStringAssignAddress))(out,text.data(),text.size());
+}
+
+string presetTitle(const string& id){
+    const auto& catalog=definitions();
+    auto it=catalog.find(id);
+    if(it==catalog.end()) return displayText("未定义的外观 ")+id;
+    return it->second.name.empty()?id:it->second.name;
+}
+
+void* __fastcall cosmeticCheckDescription(void* self,void*,void* out,void*,uint32_t negated,int){
+    try{
+        auto id=trim(readGameString(reinterpret_cast<Ptr>(self),0x1C));
+        auto label=displayText((negated&0xff)?"国家外观不是 ":"国家外观为 ")+presetTitle(id)+"\n";
+        assignFresh(out,label);
+    }catch(...){assignFresh(out,{});}
+    return out;
 }
 
 void* __fastcall discardReadHook(void* self,void* /*unused*/,void* node,uint32_t /*key*/){
@@ -359,29 +343,44 @@ extern "C" __declspec(naked) void* __cdecl callCountryNameByFlagType(
     }
 }
 
-void* __cdecl countryNameDispatch(void* out,uint32_t flagType,uint32_t tag,uint32_t index){
+bool lookupText(void* out,unsigned index,bool adjective){
     try{
-        std::string name;
+        string text;
         {
-            std::lock_guard lock(nameLock);
-            auto it=countryNames.find(index);
-            if(it!=countryNames.end()) name=it->second;
+            std::lock_guard lock(appearanceLock);
+            auto it=active.find(index);
+            if(it==active.end()) return false;
+            text=adjective?it->second.display.adjective:it->second.display.name;
         }
-        if(!name.empty()){
-            // The stock getter expects a fresh old-layout std::string slot.
-            // Our override skips its native initialisation, so produce the
-            // same SSO state before assigning.
-            *reinterpret_cast<uint32_t*>(reinterpret_cast<Ptr>(out)+0x10)=0;
-            *reinterpret_cast<uint32_t*>(reinterpret_cast<Ptr>(out)+0x14)=0x0F;
-            *reinterpret_cast<unsigned char*>(out)=0;
-            if(auto assign=reinterpret_cast<StringAssignFn>(addr(kStringAssignAddress)))
-                assign(out,name.data(),name.size());
-            return out;
-        }
-    }catch(...){
-        log("change_country_name: exception in name lookup hook");
-    }
+        if(text.empty()) return false;
+        assignFresh(out,text);
+        return true;
+    }catch(...){return false;}
+}
+
+void* __cdecl countryNameDispatch(void* out,uint32_t flagType,uint32_t tag,uint32_t index){
+    if(lookupText(out,index,false)) return out;
     return callCountryNameByFlagType(out,flagType,tag,index);
+}
+
+bool __stdcall adjectiveDispatch(void* out,uint32_t index){
+    return lookupText(out,index,true);
+}
+
+// The shared $COUNTRY_ADJ$ caller supplies ESI=output, stack=(tag,index).
+// Redirect only its call, leaving the original getter as the fallback.
+__declspec(naked) void adjectiveLookupHook(){
+    __asm{
+        push dword ptr [esp+8]
+        push esi
+        call adjectiveDispatch
+        test al,al
+        je nativeLookup
+        mov eax,esi
+        ret
+    nativeLookup:
+        jmp dword ptr [g_cc_adjective]
+    }
 }
 
 std::string currentCountryName(Ptr country){
@@ -394,48 +393,21 @@ std::string currentCountryName(Ptr country){
     return readTempString(value);
 }
 
-void appendCountryEffectText(void* self,void* out,void* context,bool nameEffect){
-    Ptr country=contextCountry(context);
-    if(!self || !out || !country) return;
-    std::string current=currentCountryName(country);
-    if(current.empty()) return;
-    std::string text;
-    if(nameEffect){
-        std::string newName=displayText(readGameString(reinterpret_cast<Ptr>(self)+0x20,0));
-        std::string prefix=current;
-        std::lock_guard lock(nameLock);
-        auto it=previousNames.find(reinterpret_cast<Ptr>(self));
-        if(it!=previousNames.end() && !it->second.empty() &&
-           (newName.empty() || current==newName))
-            prefix=it->second;
-        if(newName.empty()) text=prefix+displayText("恢复默认国名");
-        else text=prefix+displayText("变更国名为: ")+newName;
-    }else{
-        if(trim(readGameString(reinterpret_cast<Ptr>(self)+0x20,0)).empty())
-            text=current+displayText("恢复默认国旗");
-        else
-            text=current+displayText("变更国旗");
-    }
-    text.push_back('\n');
-    if(auto assign=reinterpret_cast<StringAssignFn>(addr(kStringAssignAddress)))
-        assign(out,text.data(),text.size());
-}
-
-void* __fastcall nameDescribeHook(void* self,void* /*unused*/,void* out,void* context,
+void* __fastcall cosmeticDescribe(void* self,void*,void* out,void* context,
                                   void* a2,void* a3,void* a4,void* a5,
                                   void* a6,void* a7,void* a8,void* a9){
-    auto result=originalCNewsDescribe?originalCNewsDescribe(self,out,context,a2,a3,a4,a5,a6,a7,a8,a9):out;
-    try{ appendCountryEffectText(self,out,context,true); }
-    catch(...){ log("change_country_name: exception while describing effect"); }
-    return result;
-}
-
-void* __fastcall flagDescribeHook(void* self,void* /*unused*/,void* out,void* context,
-                                  void* a2,void* a3,void* a4,void* a5,
-                                  void* a6,void* a7,void* a8,void* a9){
-    auto result=originalCNewsDescribe?originalCNewsDescribe(self,out,context,a2,a3,a4,a5,a6,a7,a8,a9):out;
-    try{ appendCountryEffectText(self,out,context,false); }
-    catch(...){ log("change_tag_flag: exception while describing effect"); }
+    auto result=originalCNewsDescribe(self,out,context,a2,a3,a4,a5,a6,a7,a8,a9);
+    try{
+        Ptr country=contextCountry(context);
+        if(!self || !out || !country) return result;
+        auto value=effectValue(self);
+        if(dropping(self)?lower(value)!="yes":!validId(value)) return result;
+        auto text=currentCountryName(country);
+        if(dropping(self)) text+=displayText("恢复默认国家外观");
+        else text+=displayText("采用国家外观 ")+presetTitle(value);
+        text.push_back('\n');
+        reinterpret_cast<StringAssignFn>(addr(kStringAssignAddress))(out,text.data(),text.size());
+    }catch(...){log("cosmetic_tag: failed to describe effect");}
     return result;
 }
 
@@ -453,10 +425,9 @@ extern "C" __declspec(naked) void* countryNameLookupHook(){
 
 void* __cdecl createCountryEffect(void* parent,void* node){
     try{
-        bool name=nodeNameIs(node,"change_country_name");
-        bool flag=name?false:nodeNameIs(node,"change_tag_flag");
-        if(!name && !flag) return nullptr;
-        const char* key=name?"change_country_name":"change_tag_flag";
+        bool drop=nodeNameIs(node,"drop_cosmetic_tag");
+        if(!drop && !nodeNameIs(node,"set_cosmetic_tag")) return nullptr;
+        const char* key=drop?"drop_cosmetic_tag":"set_cosmetic_tag";
         const bool isBlock=at<uint32_t>(reinterpret_cast<Ptr>(node)+0x228)==3;
         void* object=callOriginalEffectFactory(parent,node,static_cast<uint32_t>(kEffectFactoryKeyword));
         if(!object){
@@ -479,32 +450,65 @@ void* __cdecl createCountryEffect(void* parent,void* node){
             log("%s: expected a scalar value; ignored { ... } block",key);
             return object;
         }
-        at<Ptr>(obj)=reinterpret_cast<Ptr>(&(name?nameVtable:flagVtable)[1]);
+        at<Ptr>(obj)=reinterpret_cast<Ptr>(&(drop?dropVtable:setVtable)[1]);
         return object;
     }catch(...){
-        log("country_customization: exception while creating effect");
+        log("cosmetic_tag: exception while creating effect");
         return nullptr;
     }
 }
 }
 
-void installCountryCustomization(){
-    auto* source=reinterpret_cast<Ptr*>(addr(kCNewsVtable));
-    nameVtable[0]=at<Ptr>(addr(kCNewsVtable)-4);
-    flagVtable[0]=at<Ptr>(addr(kCNewsVtable)-4);
-    discardVtable[0]=at<Ptr>(addr(kCNewsVtable)-4);
-    for(int i=0;i<14;++i){
-        nameVtable[i+1]=source[i];
-        flagVtable[i+1]=source[i];
-        discardVtable[i+1]=source[i];
+string cosmeticMapText(){
+    string text;
+    for(const auto& [id,entry]:definitions(true)){
+        text+=entry.name;
+        text+=' ';
+        text+=entry.adjective;
+        text+=' ';
     }
-    nameVtable[1+11]=reinterpret_cast<Ptr>(&nameExecuteHook);
-    flagVtable[1+11]=reinterpret_cast<Ptr>(&flagExecuteHook);
+    return text;
+}
+
+// The native trigger factory returns void and appends a child to its
+// parent's vector. Reuse its string storage/ownership, but never its test.
+bool createCosmeticTrigger(void* parent,void* node){
+    if(!parent || !nodeNameIs(node,"has_cosmetic_tag")) return false;
+    Ptr owner=reinterpret_cast<Ptr>(parent);
+    const auto oldSize=at<Ptr>(owner+12)-at<Ptr>(owner+8);
+    callOriginalTriggerFactory(parent,node,0x636);
+    auto end=at<Ptr>(owner+12);
+    if(!end || end-at<Ptr>(owner+8)!=oldSize+4){
+        log("has_cosmetic_tag: trigger creation failed");
+        return true;
+    }
+    auto obj=at<Ptr>(end-4);
+    if(!obj || at<Ptr>(obj)!=addr(kRulingTriggerVtable)){
+        log("has_cosmetic_tag: unexpected trigger type");
+        return true;
+    }
+    at<Ptr>(obj)=reinterpret_cast<Ptr>(&triggerVtable[1]);
+    if(at<uint32_t>(reinterpret_cast<Ptr>(node)+0x228)==3){
+        discardReadHook(reinterpret_cast<void*>(obj),nullptr,node,0);
+        at<uint32_t>(obj+0x1C+0x10)=0;
+        log("has_cosmetic_tag: expected a scalar value; ignored block");
+    }
+    return true;
+}
+
+void installCountryCustomization(){
+    for(auto table:{setVtable,dropVtable,discardVtable}){
+        std::copy_n(reinterpret_cast<Ptr*>(addr(kCNewsVtable)-4),15,table);
+        table[1+11]=reinterpret_cast<Ptr>(&cosmeticExecute);
+        table[1+9]=reinterpret_cast<Ptr>(&cosmeticDescribe);
+    }
     discardVtable[1+4]=reinterpret_cast<Ptr>(&discardReadHook);
     discardVtable[1+11]=reinterpret_cast<Ptr>(&discardExecuteHook);
-    nameVtable[1+9]=reinterpret_cast<Ptr>(&nameDescribeHook);
-    flagVtable[1+9]=reinterpret_cast<Ptr>(&flagDescribeHook);
     discardVtable[1+9]=addr(kCNewsDescribeAddress);
+    std::copy_n(reinterpret_cast<Ptr*>(addr(kRulingTriggerVtable)-4),14,triggerVtable);
+    triggerVtable[1+4]=reinterpret_cast<Ptr>(&discardReadHook);
+    triggerVtable[1+6]=reinterpret_cast<Ptr>(&cosmeticCheck);
+    triggerVtable[1+10]=reinterpret_cast<Ptr>(&cosmeticCheckDescription);
     originalCNewsDescribe=reinterpret_cast<CNewsDescribeFn>(addr(kCNewsDescribeAddress));
     g_country_effect_creator=reinterpret_cast<void*>(&createCountryEffect);
 
@@ -519,30 +523,122 @@ void installCountryCustomization(){
         std::memcpy(code+1,&relative,4);
         nameHook=patch(reinterpret_cast<void*>(lookup),code,sizeof(code));
     }
-    log("change_country_name / change_tag_flag: effects ready (name=%d flag=1)",
-        nameHook?1:0);
+    const Ptr call=addr(0x55DD89);
+    g_cc_adjective=addr(kAdjectiveLookup);
+    bool adjHook=false;
+    if(at<BYTE>(call)==0xE8 && call+5+at<Ptr>(call+1)==g_cc_adjective){
+        Ptr rel=reinterpret_cast<Ptr>(&adjectiveLookupHook)-call-5;
+        adjHook=patch(reinterpret_cast<void*>(call+1),&rel,sizeof(rel));
+    }
+    log("cosmetic_tag: set/drop/has ready (name=%d adjective=%d)",nameHook?1:0,adjHook?1:0);
 }
 
-void resetCountryNameOverrides(){
-    std::lock_guard lock(nameLock);
-    countryNames.clear();
-    previousNames.clear();
+static bool resetCountryAppearances(){
+    std::lock_guard lock(appearanceLock);
+    if(active.empty()) return false;
+    for(auto& [index,entry]:active){
+        invalidateAppearance(index,entry.display,{});
+        flags::clearCountryFlagOverride(index);
+    }
+    active.clear();
+    return true;
+}
+
+// Bookmark selection reconstructs history without reading a .v2 and may
+// reuse both the world and the flag atlas. Cancel a queued or in-flight
+// restore before any native country names are cached for the fresh scenario.
+void beginHistoricalScenario(){
+    std::lock_guard lock(pendingLock);
+    saveTransition.reset();
+    pendingLeaders.clear();
+    restoreHistoricalLeaders({});
+    refreshHistoryRows=resetCountryAppearances();
+    log("cosmetic_tag: reset for historical scenario");
+}
+
+// The bookmark callback receives the lobby's listener subobject (+0xC).
+// Its two lists hold copies of the strings and shield layers. Rebuild the
+// playable list after history has been loaded, then notify the local row
+// of its *unchanged* selection via the same UI callback as country selection.
+void refreshHistoricalLobby(Ptr lobby){
+    if(!refreshHistoryRows) return;
+    refreshHistoryRows=false;
+    if(!lobby || at(lobby)!=addr(0xE14F1C) || !at(lobby+0x26C)) return;
+    using RefreshCountries=void(__stdcall*)(Ptr);
+    reinterpret_cast<RefreshCountries>(addr(0x76D340))(lobby-0xC);
+
+    Ptr world=at(addr(kWorldAddress));
+    unsigned index=at(lobby+0x5EC);
+    if(!world || !index || index>=at(world) || !at(world+4)) return;
+    Ptr country=at(at(world+4)+index*4);
+    if(!country || at(country+0x1C)!=at(lobby+0x5E8)) return;
+    // The listener reads the player's native string at +0 and id at
+    // +0x1C synchronously. Borrow them, preserving the actual player name.
+    struct PlayerSelection {
+        uint32_t identity[8],tag,index;
+    } selection{};
+    std::memcpy(selection.identity,reinterpret_cast<void*>(lobby+0x2C4),sizeof(selection.identity));
+    selection.tag=at(lobby+0x5E8);
+    selection.index=index;
+    using RefreshPlayer=void(__thiscall*)(Ptr,const PlayerSelection*);
+    reinterpret_cast<RefreshPlayer>(addr(0x776EB0))(lobby,&selection);
+    log("cosmetic_tag: refreshed historical lobby country %u",index);
+}
+
+// Override only the temporary result of the native country colour getter.
+// This also respects a government-specific colour when the preset is dropped.
+void applyCosmeticColor(Ptr country,Ptr output){
+    std::lock_guard lock(appearanceLock);
+    if(active.empty()) return;
+    auto it=active.find(at<unsigned>(country+0x20));
+    if(it==active.end() || !it->second.display.color) return;
+    auto rgb=*it->second.display.color;
+    at<float>(output+8)=float(rgb>>16)/255.f;
+    at<float>(output+12)=float((rgb>>8)&255)/255.f;
+    at<float>(output+16)=float(rgb&255)/255.f;
+    at<float>(output+20)=1.f;
+    at<uint8_t>(output+24)=rgb==0xffffff;
+}
+
+// Rebuild the map's cached province colours once, on the render thread,
+// using the same two refresh operations as the game's colour command.
+void refreshCosmeticColors(){
+    if(!colorsDirty.exchange(false)) return;
+    auto view=currentMapBase();
+    if(!view || !at<Ptr>(view+0x3648) || !at<Ptr>(view+0x20D8)){
+        colorsDirty=true;
+        return;
+    }
+    reinterpret_cast<void(__stdcall*)(Ptr)>(addr(0x7FCA30))(view+0x20BC);
+    reinterpret_cast<void(__thiscall*)(void*)>(addr(0x645D70))(reinterpret_cast<void*>(view));
 }
 
 void loadCountryOverridesFromFile(const fs::path& path){
     try{
+        uint64_t generation;
+        {
+            std::lock_guard lock(pendingLock);
+            generation=saveTransition.reset();
+            pendingLeaders.clear();
+        }
         std::ifstream in(path,std::ios::binary);
         if(!in){
             log("save_persistence: cannot open %ls for reading",path.filename().c_str());
             return;
         }
         std::string data((std::istreambuf_iterator<char>(in)),std::istreambuf_iterator<char>());
+        if(in.bad() || data.size()!=fs::file_size(path)){
+            log("save_persistence: incomplete read of %ls, skipped",path.filename().c_str());
+            return;
+        }
         in.close();
         auto entries=parseSaveBlock(data);
+        auto leaders=history::parseRoster(data);
         size_t count=entries.size();
         {
             std::lock_guard lock(pendingLock);
-            pendingOverrides=std::move(entries);
+            if(!saveTransition.stage(generation,std::move(entries))) return;
+            pendingLeaders=std::move(leaders);
         }
         log("save_persistence: loaded %zu country override(s) from %ls",count,path.filename().c_str());
     }catch(...){
@@ -558,48 +654,39 @@ void saveCountryOverridesToFile(const fs::path& path){
         unsigned count=at<unsigned>(world);
         Ptr countries=at<Ptr>(world+4);
         if(!countries || !count) return;
-        std::map<std::string,PendingCountryOverride> records;
-        auto tagFor=[&](unsigned index)->std::string{
-            if(!index || index>=count) return {};
-            Ptr country=at<Ptr>(countries+index*4);
-            if(!country) return {};
-            return std::string(reinterpret_cast<const char*>(country+0x1C),3);
-        };
+        Records records;
         {
-            std::lock_guard lock(nameLock);
-            for(auto& [index,name]:countryNames){
-                auto tag=tagFor(index);
-                if(tag.size()!=3) continue;
-                auto& entry=records[tag];
-                entry.tag=tag;
-                entry.name=name;
+            std::lock_guard lock(appearanceLock);
+            for(auto& [index,entry]:active){
+                if(!index || index>=count) continue;
+                auto country=at<Ptr>(countries+index*4);
+                if(!country) continue;
+                string tag(reinterpret_cast<const char*>(country+0x1C),3);
+                records[tag]=entry.selection;
             }
         }
-        for(auto& [index,file]:flags::flagOverrideInputSnapshot()){
-            auto tag=tagFor(index);
-            if(tag.size()!=3) continue;
-            auto& entry=records[tag];
-            entry.tag=tag;
-            entry.flag=file;
-        }
-        if(records.empty()) return;
         std::ifstream in(path,std::ios::binary);
         if(!in){
             log("save_persistence: cannot open %ls for writing",path.filename().c_str());
             return;
         }
         std::string data((std::istreambuf_iterator<char>(in)),std::istreambuf_iterator<char>());
+        if(in.bad() || data.size()!=fs::file_size(path)){
+            log("save_persistence: incomplete read of %ls, skipped",path.filename().c_str());
+            return;
+        }
         in.close();
+        auto length=data.size();
         if(!stripSaveBlock(data)){
             log("save_persistence: existing block in %ls is malformed; skipped",path.filename().c_str());
             return;
         }
-        std::vector<PendingCountryOverride> entries;
-        entries.reserve(records.size());
-        for(auto& [tag,entry]:records) entries.push_back(entry);
+        history::stripRoster(data);
+        auto leaders=saveHistoricalLeaders();
+        if(records.empty() && leaders.empty() && length==data.size()) return;
         if(!data.empty() && data.back()!='\n') data+="\r\n";
-        data+="\r\n";
-        data+=buildSaveBlock(entries);
+        data+=buildSaveBlock(records);
+        data+=leaders;
         fs::path temp=path;
         temp+=L".athena.tmp";
         {
@@ -624,54 +711,41 @@ void saveCountryOverridesToFile(const fs::path& path){
             log("save_persistence: replace failed for %ls (win32=%lu)",path.filename().c_str(),GetLastError());
             return;
         }
-        log("save_persistence: wrote %zu override(s) into %ls",entries.size(),path.filename().c_str());
+        log("save_persistence: wrote %zu override(s) into %ls",records.size(),path.filename().c_str());
     }catch(...){
         log("save_persistence: exception while writing %ls",path.filename().c_str());
     }
 }
 
-void applyPendingCountryOverrides(Ptr world){
-    std::vector<PendingCountryOverride> entries;
-    {
-        std::lock_guard lock(pendingLock);
-        entries.swap(pendingOverrides);
-    }
-    if(entries.empty() || !world) return;
-    std::map<std::string,PendingCountryOverride> byTag;
-    for(auto& entry:entries) byTag[entry.tag]=std::move(entry);
+static void applyPendingCountryOverrides(Ptr world){
+    // Keep the restore and a subsequent scenario reset mutually exclusive.
+    std::lock_guard lock(pendingLock);
+    auto entries=saveTransition.take();
+    restoreHistoricalLeaders(std::move(pendingLeaders));
+    pendingLeaders.clear();
+    // Loading an unmodified save in the same process must clear old state too.
+    resetCountryAppearances();
+    if(!world || at<unsigned>(world)<2 || !at<Ptr>(world+4)) return;
     unsigned count=at<unsigned>(world);
     Ptr countries=at<Ptr>(world+4);
-    if(!countries) return;
-    unsigned names=0,flagsCount=0;
-    for(unsigned i=1;i<count;i++){
+    unsigned restored=0;
+    for(unsigned i=1;i<count && !entries.empty();++i){
         Ptr country=at<Ptr>(countries+i*4);
         if(!country) continue;
-        std::string tag(reinterpret_cast<const char*>(country+0x1C),3);
-        auto it=byTag.find(tag);
-        if(it==byTag.end()) continue;
-        if(!it->second.name.empty()){
-            std::lock_guard lock(nameLock);
-            countryNames[i]=it->second.name;
-            ++names;
-        }
-        if(!it->second.flag.empty()){
-            std::string error;
-            if(flags::setCountryFlagOverride(i,it->second.flag,scriptAssetRoots(),error)) ++flagsCount;
-            else log("save_persistence: %s flag '%s': %s",tag.c_str(),it->second.flag.c_str(),error.c_str());
-        }
+        string tag(reinterpret_cast<const char*>(country+0x1C),3);
+        auto it=entries.find(tag);
+        if(it==entries.end()) continue;
+        string error;
+        if(applySelection(i,it->second,error)) ++restored;
+        else log("save_persistence: %s skipped: %s",tag.c_str(),error.c_str());
+        entries.erase(it);
     }
-    log("save_persistence: restored %u name(s), %u flag(s)",names,flagsCount);
+    log("save_persistence: restored %u appearance(s)",restored);
 }
 
-void applyPendingCountryOverridesIfReady(){
-    {
-        std::lock_guard lock(pendingLock);
-        if(pendingOverrides.empty()) return;
-    }
-    Ptr world=at<Ptr>(addr(kWorldAddress));
-    if(!world) return;
-    Ptr countries=at<Ptr>(world+4);
-    if(!countries || at<unsigned>(world)<2) return;
-    applyPendingCountryOverrides(world);
+void finishCountrySaveLoad(){
+    try{
+        applyPendingCountryOverrides(at<Ptr>(addr(kWorldAddress)));
+    }catch(...){log("save_persistence: failed to restore appearances");}
 }
 } // namespace v2

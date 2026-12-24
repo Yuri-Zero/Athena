@@ -1,4 +1,5 @@
 #include "v2.h"
+#include "leader_runtime.h"
 #include "markup.h"
 #include "dynamic_names.h"
 
@@ -194,7 +195,32 @@ static void events(Registers& r,Ptr site){
 }
 static void __cdecl dispatch(Registers* r){
     Ptr site=r->pc-5-base+0x400000;
-    if(site==0x7e1029){
+    if(site==0x63ef44 || site==0x67f642 || site==0x777580){
+        // Reset before history is read, restore after deserializing a save,
+        // and refresh the lobby after changing bookmarks. All three sites
+        // load the game state with MOV EAX,[0x12588E8].
+        if(site==0x63ef44) beginHistoricalScenario();
+        else if(site==0x67f642) finishCountrySaveLoad();
+        else refreshHistoricalLobby(r->di);
+        r->ax=at<Ptr>(addr(0x12588e8));
+    }else if(site==0x682fac){
+        // The simulation has just incremented CGameState::date by 24 hours.
+        r->di=r->si+0xB0C;
+        historicalLeaderDay((at<int>(r->di)-history::epoch)/24);
+        r->jump(0x682fb2);
+    }else if(site==0x50a056){
+        // Only skip the successful random mortality roll, not scripted kills.
+        if(protectHistoricalLeader(at(r->bp+8))) r->jump(0x50a62c);
+        else {
+            r->dx=at(addr(0x12588e8));
+            r->jump(0x50a05c);
+        }
+    }else if(site==0x4fb626){
+        // Both the normal and government-specific colour paths converge here.
+        at<Ptr>(r->ax)=addr(0xDFBA7C);
+        applyCosmeticColor(r->si,r->ax);
+        r->jump(0x4fb62c);
+    }else if(site==0x7e1029){
         // Resume the stock atlas loop until all native governments are registered.
         const unsigned count=r->local(0x1c);
         if(r->ax<count){r->jump(0x7e0c91);return;}
@@ -218,7 +244,7 @@ static void __cdecl dispatch(Registers* r){
         (site==0x660ef3?r->dx:r->cx)=at(r->ax);
         finishFrame((IDirect3DDevice9*)r->ax);
         dynamicNamesFrame();
-        applyPendingCountryOverridesIfReady();
+        refreshCosmeticColors();
     }else if(site>=0xa00000) font(*r,site);
     else events(*r,site);
 }
@@ -247,7 +273,14 @@ struct Site{Ptr va; const char* bytes;};
 bool install(){
     if(memcmp((void*)addr(0x7e1029),"\x3b\x44\x24\x1c\x0f\x8c\x5e\xfc\xff\xff",10) ||
        memcmp((void*)addr(0x52fc10),"\x56\x8b\xf0\x8b\x8e\xd0\x0b\x00\x00",9)) return false;
+    if(at<BYTE>(addr(0x682fb1))!=0 || at<BYTE>(addr(0x50a05b))!=1) return false;
     static const Site sites[]={
+        {0x682fac,"\x8d\xbe\x0c\x0b\x00"},
+        {0x50a056,"\x8b\x15\xe8\x88\x25"},
+        {0x63ef44,"\xa1\xe8\x88\x25\x01"},
+        {0x67f642,"\xa1\xe8\x88\x25\x01"},
+        {0x777580,"\xa1\xe8\x88\x25\x01"},
+        {0x4fb626,"\xc7\x00\x7c\xba\xdf"},
         {0x7e1029,"\x3b\x44\x24\x1c\x0f"},
         {0x52fc13,"\x8b\x8e\xd0\x0b\x00"},
         {0x660ef3,"\x8b\x40\x64\x8b\x10"},

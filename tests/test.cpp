@@ -3,6 +3,9 @@
 #include "../src/watermark.h"
 #include "../src/government_flags.h"
 #include "map_labels.h"
+#include "cosmetic_tags.h"
+#include "leader_pool.h"
+#include "historical_leaders.h"
 #include "../loader/config.h"
 #include <sstream>
 #include <cassert>
@@ -10,6 +13,9 @@
 using namespace v2;
 int main(){
     testMapLabels();
+    testCosmeticTags();
+    testLeaderPool();
+    testHistoricalLeaders();
     {
         auto tags=flags::readTags("# ENG=\"countries/old.txt\"\nENG = \"countries/United Kingdom.txt\"\n"
                                  "RUS = \"countries\\Russia.txt\"\ndynamic_tags=yes\nD02=countries/D02.txt");

@@ -1,0 +1,29 @@
+political_decisions = {
+    athena_napoleon_recall = {
+        potential = {
+            tag = FRA
+            ai = no
+            NOT = { year = 1851 }
+            NOT = { historical_leader_has_appeared = FRA_NAPOLEON }
+            NOT = { has_leader_named = "ÄÃÆÆÂØ¡¤²¨ÄÃ°Í" }
+        }
+
+        allow = { always = yes }
+
+        effect = {
+            define_general = {
+                historical_id = FRA_NAPOLEON
+                name = "ÄÃÆÆÂØ¡¤²¨ÄÃ°Í"
+                portrait = athena_napoleon
+                personality = athena_napoleon_austerlitz
+                background = athena_napoleon_grande_armee
+                birth_date = 1769.8.15
+                death_date = 1851.5.5
+                prestige = 0.80
+            }
+            country_event = { id = 981815 days = 0 }
+        }
+
+        ai_will_do = { factor = 0 }
+    }
+}

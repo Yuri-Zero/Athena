@@ -1,0 +1,7 @@
+# Insert inside the existing personality block, after no_personality.
+# Keep the original no_personality entry first.
+athena_vanguard = {
+    special = yes
+    attack = 2
+    speed = 0.10
+}

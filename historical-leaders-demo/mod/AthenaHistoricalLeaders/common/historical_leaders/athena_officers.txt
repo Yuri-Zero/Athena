@@ -1,0 +1,24 @@
+# UTF-8. Two fictional officers in the Russian service.
+RUS_ORLOV = {
+    name = "阿列克谢·奥尔洛夫"
+    country = RUS
+    type = general
+    birth_date = 1795.1.7
+    death_date = 1861.12.1
+    portrait = russian_general_0
+    prestige = 0.15
+    personality = audacious
+    background = war_college
+}
+
+RUS_SOKOLOV = {
+    name = "维克托·索科洛夫"
+    country = RUS
+    type = admiral
+    age = 38
+    death_date = 1868.9.30
+    portrait = russian_admiral_0
+    prestige = 0.10
+    personality = brilliant
+    background = cartographer
+}

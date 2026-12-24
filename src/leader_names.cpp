@@ -1,6 +1,9 @@
 #include "v2.h"
 #include "leader_names.h"
+#include "leader_native.h"
+#include "leader_runtime.h"
 #include <atomic>
+#include <cstring>
 #include <string>
 
 namespace v2 {
@@ -11,16 +14,6 @@ using DescribeFn = void* (__thiscall*)(void*, void*, void*, void*, void*, void*,
 ExecuteFn originalExecute = nullptr;
 DescribeFn originalDescribe = nullptr;
 
-string_view leaderText(Ptr leader) {
-    if (!leader) return {};
-    auto size = at<uint32_t>(leader + 0xa4);
-    auto capacity = at<uint32_t>(leader + 0xa8);
-    if (!size || capacity < size || size > 0x1000) return {};
-    auto data = capacity >= 16 ? at<Ptr>(leader + 0x94) : leader + 0x94;
-    if (!data) return {};
-    return {(const char*)data, size};
-}
-
 // Context objects in CKillLeaderEffect carry a country index at +0xC.
 // This mirrors the lookup done by the stock executor.
 Ptr contextCountry(void* context) {
@@ -30,18 +23,20 @@ Ptr contextCountry(void* context) {
     auto countries = at<Ptr>(world + 4);
     if (!countries) return 0;
     auto index = at<uint32_t>((Ptr)context + 0xc);
-    if (index >= 0x10000) return 0;
+    if (!index || index >= at<Ptr>(world)) return 0;
     return at<Ptr>(countries + index * 4);
 }
 
 // A country keeps its leaders in a list at +0xBD4: [node] is the leader,
 // [node+8] is the next node. This is the same list the stock effect searches.
 Ptr findLeader(Ptr country, string_view name) {
+    name = history::trimName(name);
     if (!country || name.empty()) return 0;
     auto node = at<Ptr>(country + 0xbd4);
-    for (unsigned i = 0; node && i < 4096; ++i) {
+    for (auto left = at<Ptr>(country + 0xbdc); node && left; --left) {
         auto leader = at<Ptr>(node);
-        if (leader && leaderText(leader) == name) return leader;
+        if (leader && !at<unsigned char>(node + 12) &&
+            history::trimName(nativeLeader::name(leader)) == name) return leader;
         node = at<Ptr>(node + 8);
     }
     return 0;
@@ -63,12 +58,9 @@ Resolution resolve(void* self, void* context) {
     uint32_t stored = at<uint32_t>((Ptr)self + 0x20);
     uint32_t id = stored / 1000;
     if (id < leaderNameBase || id >= leaderNameBase + leaderNameSpan) return result;
+    if (!leaderNameFromId(id, result.name)) return result;
     result.state = Lookup::Missing;
     result.syntheticId = id;
-    if (!leaderNameFromId(id, result.name)) {
-        result.reason = "name mapping missing";
-        return result;
-    }
     auto country = contextCountry(context);
     if (!country) {
         result.reason = "country not found in effect context";
@@ -87,22 +79,33 @@ Resolution resolve(void* self, void* context) {
 static void __fastcall executeHook(void* self, void* /*unused*/, void* context, void* param) {
     try {
         auto r = resolve(self, context);
-        if (r.state == Lookup::Normal) {
-            originalExecute(self, context, param);
-            return;
-        }
-        if (r.state != Lookup::Resolved) {
+        if (r.state == Lookup::Missing) {
             if (r.name.empty())
                 log("kill_leader_name: skipped synthetic id %u (%s)", r.syntheticId, r.reason ? r.reason : "unknown");
             else
                 log("kill_leader_name: skipped '%s' (%s)", r.name.c_str(), r.reason ? r.reason : "unknown");
             return;
         }
-        auto old = at<uint32_t>((Ptr)self + 0x20);
-        at<uint32_t>((Ptr)self + 0x20) = r.leaderId * 1000u;
-        log("kill_leader_name: %s -> leader id %u", r.name.c_str(), r.leaderId);
+        // Resolution belongs to this invocation. Do not change the shared
+        // parsed effect, which may also be in use by the UI for a tooltip.
+        uint32_t effect[9];
+        auto id = at<uint32_t>((Ptr)self + 0x20) / 1000u;
+        if (r.state == Lookup::Resolved) {
+            id = r.leaderId;
+            std::memcpy(effect, self, sizeof(effect));
+            effect[8] = id * 1000u;
+            self = effect;
+            log("kill_leader_name: %s -> leader id %u", r.name.c_str(), id);
+        }
+        auto country = contextCountry(context);
+        auto leader = nativeLeader::find(country, id);
+        if (r.state == Lookup::Resolved && id > INT32_MAX / 1000u) {
+            // The stock effect field is a signed fixed-point number.
+            if (leader && nativeLeader::kill(country, leader)) onLeaderRemoved(country, id);
+            return;
+        }
         originalExecute(self, context, param);
-        at<uint32_t>((Ptr)self + 0x20) = old;
+        if (leader && !nativeLeader::find(country, id)) onLeaderRemoved(country, id);
     } catch (...) {
         log("kill_leader_name: exception in execute hook");
     }
@@ -115,10 +118,10 @@ static void* __fastcall describeHook(void* self, void* /*unused*/, void* out, vo
     try {
         auto r = resolve(self, context);
         if (r.state == Lookup::Resolved) {
-            auto old = at<uint32_t>((Ptr)self + 0x20);
-            at<uint32_t>((Ptr)self + 0x20) = r.leaderId * 1000u;
-            auto result = originalDescribe(self, out, context, a2, a3, a4, a5, a6, a7, a8, a9);
-            at<uint32_t>((Ptr)self + 0x20) = old;
+            uint32_t effect[9];
+            std::memcpy(effect, self, sizeof(effect));
+            effect[8] = r.leaderId <= INT32_MAX / 1000u ? r.leaderId * 1000u : 0;
+            auto result = originalDescribe(effect, out, context, a2, a3, a4, a5, a6, a7, a8, a9);
             if (logged.fetch_add(1) < 4)
                 log("kill_leader_name description: %s -> leader id %u", r.name.c_str(), r.leaderId);
             return result;

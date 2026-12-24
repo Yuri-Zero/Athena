@@ -1,0 +1,35 @@
+political_decisions = {
+    athena_cosmetic_soviet = {
+        potential = {
+            tag = RUS
+            ai = no
+            NOT = { has_cosmetic_tag = RUS_SOVIET }
+        }
+        allow = { always = yes }
+        effect = { set_cosmetic_tag = RUS_SOVIET }
+        ai_will_do = { factor = 0 }
+    }
+    athena_cosmetic_name = {
+        potential = {
+            tag = RUS
+            ai = no
+            has_cosmetic_tag = RUS_SOVIET
+        }
+        allow = { always = yes }
+        effect = { set_cosmetic_tag = RUS_DEMO_NAME }
+        ai_will_do = { factor = 0 }
+    }
+    athena_cosmetic_restore = {
+        potential = {
+            tag = RUS
+            ai = no
+            OR = {
+                has_cosmetic_tag = RUS_SOVIET
+                has_cosmetic_tag = RUS_DEMO_NAME
+            }
+        }
+        allow = { always = yes }
+        effect = { drop_cosmetic_tag = yes }
+        ai_will_do = { factor = 0 }
+    }
+}

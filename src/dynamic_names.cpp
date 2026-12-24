@@ -535,7 +535,11 @@ void ensureLocaleFresh() {
     g_languageReady = true;
 }
 
-Ptr mapBaseForGame(Ptr map) {
+} // namespace
+
+Ptr currentMapBase() {
+    const Ptr gs = at<Ptr>(addr(kGameStateGlobal));
+    const Ptr map = gs ? at<Ptr>(gs + kMapFromGameStateOffset) : 0;
     if (!map) return 0;
     Ptr vtable = at<Ptr>(map);
     if (!vtable) return 0;
@@ -545,10 +549,10 @@ Ptr mapBaseForGame(Ptr map) {
     return call(reinterpret_cast<void*>(map));
 }
 
+namespace {
 void scanMapLabels() {
     const Ptr gs = at<Ptr>(addr(kGameStateGlobal));
-    const Ptr map = gs ? at<Ptr>(gs + kMapFromGameStateOffset) : 0;
-    const Ptr mapBase = mapBaseForGame(map);
+    const Ptr mapBase = currentMapBase();
     if (mapBase != g_mapBase) {
         g_mapBase = mapBase;
         g_dynamicLabels.clear();

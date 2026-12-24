@@ -5,8 +5,6 @@
 #include <cstdarg>
 
 namespace v2 {
-void resetCountryNameOverrides(){}
-void applyPendingCountryOverrides(Ptr){}
 void log(const char* fmt,...){
     va_list ap;
     va_start(ap,fmt);
@@ -111,6 +109,35 @@ int run(){
     assert(!flagLayer((Ptr)&rus,0));
     assert(one.sample(1)!=two.sample(1) && two.sample(1)==one.sample(2));
     assert(one.sample(3)==0 && two.sample(2)==0 && original.sample(1)==0);
+    TestMap dynamic;
+    dynamic.init(dev.Get());
+    dynamicAtlas=(Ptr)&dynamic;
+    dynamicReady=true;
+    string error;
+    assert(flags::setCountryFlagOverride(1,"FRA",{root},error));
+    assert(resolve(rus,mon)==6 && resolve(rus,neutral)==6 && resolve(eng,mon)==4);
+    assert(dynamic.sample(1)==one.sample(1) && dynamic.sample(2)==0);
+    assert(!flags::setCountryFlagOverride(1,"../outside.tga",{root},error));
+    assert(!flags::setCountryFlagOverride(1,"not_a_real_flag.tga",{root},error));
+    assert(resolve(rus,mon)==6 && dynamic.sample(1)==one.sample(1));
+    assert(flags::setCountryFlagOverride(1,"JAP",{root},error));
+    assert(dynamic.sample(1)==two.sample(1));
+    planLayers((Ptr)world,(Ptr)govs,4);
+    TestMap rebuilt;
+    rebuilt.init(dev.Get());
+    applyDynamicOverrides((Ptr)&rebuilt);
+    assert(rebuilt.sample(1)==two.sample(1) && rebuilt.sample(2)==0);
+    dynamicAtlas=(Ptr)&rebuilt;
+    dynamicReady=true;
+    assert(resolve(rus,mon)==6);
+    for(unsigned n=0;n<2;n++){
+        renderer[0x6bd70/4]=(Ptr)(maps+5+n);
+        populate((Ptr)renderer.data(),4+n,layers[n]);
+    }
+    flags::clearCountryFlagOverride(1);
+    assert(resolve(rus,mon)==5 && resolve(rus,neutral)==0);
+    assert(original.sample(1)==0);
+    puts("PASS: Cosmetic Tag flag switch, rollback on invalid image, drop and government fallback.");
     DestroyWindow(hwnd);
     puts("PASS: government switch, native fallback, country isolation, duplicate precedence, shared layers and D3D9 pixels.");
     return 0;

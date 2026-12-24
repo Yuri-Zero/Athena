@@ -1,10 +1,16 @@
 #include "v2.h"
+#include "leader_runtime.h"
+#include "leader_pool.h"
+#include "leader_portrait.h"
+#include <shellapi.h>
+#include <fstream>
 #include <cstdio>
 #include <cstdarg>
 #include "../loader/game.h"
 #define ATHENA_BUILD_PLUGIN
 #include "../sdk/AthenaPlugin.h"
 #include <memory>
+#pragma comment(lib, "shell32.lib")
 namespace v2 {
 void log(const char* fmt,...){
     char buf[1600];
@@ -74,6 +80,43 @@ static void rememberAssetRoot(const fs::path& path){
     if(std::find(assetRoots.begin(),assetRoots.end(),path)==assetRoots.end())
         assetRoots.push_back(path);
 }
+// Data-only mods may never open a file that the normal script watcher sees.
+// Resolve only the descriptors passed to this game process, before the first
+// trait or historical leader catalog is built.
+static void rememberEnabledMods(){
+    int count=0;
+    auto args=CommandLineToArgvW(GetCommandLineW(),&count);
+    if(!args) return;
+    std::unique_ptr<void,decltype(&LocalFree)> cleanup(args,LocalFree);
+    for(int i=1;i<count;++i){
+        if(_wcsnicmp(args[i],L"-mod=",5) || !args[i][5]) continue;
+        try{
+            auto descriptor=(root/(args[i]+5)).lexically_normal();
+            if(_wcsicmp(descriptor.extension().c_str(),L".mod")) continue;
+            std::error_code ec;
+            auto size=fs::file_size(descriptor,ec);
+            if(ec || !size || size>1024*1024) continue;
+            std::ifstream in(descriptor,std::ios::binary);
+            string data(static_cast<size_t>(size),'\0');
+            if(!in.read(data.data(),static_cast<std::streamsize>(data.size()))) continue;
+            auto tokens=tokenize(data,false);
+            unsigned depth=0;
+            for(size_t n=0;n+2<tokens.size();++n){
+                const auto& key=tokens[n];
+                if(key.quoted) continue;
+                if(key.value=="{"){++depth;continue;}
+                if(key.value=="}"){if(depth) --depth;continue;}
+                if(depth || lower(key.value)!="path" || !flags::symbol(tokens[n+1],"=")) continue;
+                const auto& value=tokens[n+2];
+                if(!flags::scalar(value) || value.value.find('\0')!=string_view::npos) break;
+                auto folder=(root/wide(value.value)).lexically_normal();
+                if(!folder.has_filename()) folder=folder.parent_path();
+                if(fs::is_directory(folder,ec)) rememberAssetRoot(folder);
+                break;
+            }
+        }catch(...){log("mod descriptor ignored: %ls",args[i]+5);}
+    }
+}
 std::vector<fs::path> scriptAssetRoots(){
     std::vector<fs::path> result;
     auto add=[&](const fs::path& path){
@@ -82,37 +125,44 @@ std::vector<fs::path> scriptAssetRoots(){
     };
     {
         std::lock_guard lock(assetRootsLock);
-        for(auto& path:assetRoots) add(path);
+        for(auto& path:assetRoots) if(path!=root) add(path);
     }
     {
         std::lock_guard lock(filesLock);
-        for(auto& [id,cfg]:configs) add(cfg.folder);
+        for(auto& [id,cfg]:configs) if(cfg.folder!=root) add(cfg.folder);
     }
     add(root);
     return result;
 }
-static void inspect(HANDLE h,const wchar_t* path){
+static HANDLE tempFile(const std::string& data);
+static void inspect(HANDLE& h,const wchar_t* path){
     auto ext=wcsrchr(path,L'.');
     if(!ext) return;
     bool txt=!_wcsicmp(ext,L".txt"),csv=!_wcsicmp(ext,L".csv");
-    if(!txt && !csv) return;
+    bool font=!_wcsicmp(ext,L".dds") || !_wcsicmp(ext,L".fnt");
+    if(font){
+        const auto name=fs::path(path).stem();
+        if(_wcsicmp(name.c_str(),L"Arial56chi") && _wcsicmp(name.c_str(),L"Arial22chi")) return;
+    }else if(!txt && !csv) return;
     fs::path file=fs::absolute(fs::path(path)).lexically_normal();
     auto dir=file.parent_path();
     bool events=!_wcsicmp(dir.filename().c_str(),L"events");
     bool decisions=!_wcsicmp(dir.filename().c_str(),L"decisions");
     bool onActions=txt && !_wcsicmp(file.filename().c_str(),L"on_actions.txt");
+    bool traits=txt && !_wcsicmp(file.filename().c_str(),L"traits.txt") && !_wcsicmp(dir.filename().c_str(),L"common");
     bool country=txt && ((!_wcsicmp(dir.filename().c_str(),L"countries") &&
                           !_wcsicmp(dir.parent_path().filename().c_str(),L"common")) ||
                          (!_wcsicmp(file.filename().c_str(),L"countries.txt") &&
                           !_wcsicmp(dir.filename().c_str(),L"common")));
     if(csv){
         if(_wcsicmp(dir.filename().c_str(),L"localisation")) return;
-    }else if(!events && !decisions && !onActions && !country) return;
-    if(txt){
-        fs::path assetRoot=dir.parent_path();
-        if(country) assetRoot=dir.parent_path().parent_path();
-        rememberAssetRoot(assetRoot);
-    }
+    }else if(font){
+        if(_wcsicmp(dir.c_str(),(root/L"gfx"/L"fonts").c_str())) return;
+    }else if(!events && !decisions && !onActions && !country && !traits) return;
+    // common/countries.txt sits one directory above common/countries/*.txt.
+    auto assetRoot=dir.parent_path();
+    if(country && !_wcsicmp(dir.filename().c_str(),L"countries")) assetRoot=assetRoot.parent_path();
+    if(!font) rememberAssetRoot(assetRoot);
     LARGE_INTEGER size;
     if(!GetFileSizeEx(h,&size)||size.QuadPart<=0||size.QuadPart>64*1024*1024) return;
     HANDLE mapping=CreateFileMappingW(h,nullptr,PAGE_READONLY,0,0,nullptr);
@@ -122,8 +172,24 @@ static void inspect(HANDLE h,const wchar_t* path){
     if(!view) return;
     std::unique_ptr<const void,decltype(&UnmapViewOfFile)> cleanup(view,UnmapViewOfFile);
     string_view data(view,size.LowPart);
+    string merged;
     Source src;
-    if(country) inspectCountryFile(file,data,src);
+    if(font) inspectMapFont(file,data,src);
+    else if(traits){
+        // The engine sizes its input from this handle. A longer trait file
+        // needs a new handle before the first read, including annotation edits.
+        merged.assign(data);
+        if(extendLeaderTraits(merged)){
+            auto replacement=tempFile(merged);
+            if(replacement!=INVALID_HANDLE_VALUE){
+                CloseHandle(h);
+                h=replacement;
+                data=merged;
+            }else log("leader_pool: cannot open merged traits, using original");
+        }
+        inspectLeaderTraits(data,src);
+    }
+    else if(country) inspectCountryFile(file,data,src);
     else if(txt) src=parse(data);
     if(events || csv) src.normalize(data);
     std::sort(src.edits.begin(),src.edits.end(),[](auto& a,auto& b){return a.at<b.at;});
@@ -318,14 +384,18 @@ static bool init(){
     if(!athena::supported(path)){log("unsupported v2game.exe");return false;}
     base=(Ptr)GetModuleHandleW(nullptr);
     if(!install()) return false;
+    rememberEnabledMods();
     watchFiles();
     installLeaderNameEffect();
+    installLeaderPool();
+    installLeaderPortrait();
+    installHistoricalLeaders();
     installSubUnitEffect();
     installRulingParty();
     installBuildFactoryState();
     installCountryCustomization();
     installDynamicNames();
-    log("V2Extend 0.15.0 / 3.04 CN active (Athena, all features on)");
+    log("V2Extend 0.17.1 / 3.04 CN active (Athena, all features on)");
     return true;
 }
 }
@@ -337,7 +407,7 @@ static int ATHENA_CALL activate(const AthenaHostV1* host){
 }
 extern "C" const AthenaPluginV1* ATHENA_CALL AthenaPluginQuery(){
     static const AthenaPluginV1 plugin{
-        sizeof(AthenaPluginV1),ATHENA_ABI_V1,"V2Extend","0.15.0",activate
+        sizeof(AthenaPluginV1),ATHENA_ABI_V1,"V2Extend","0.17.1",activate
     };
     return &plugin;
 }

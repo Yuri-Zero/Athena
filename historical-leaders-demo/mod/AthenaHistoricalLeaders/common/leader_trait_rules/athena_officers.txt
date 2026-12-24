@@ -1,0 +1,7 @@
+# Restrict existing traits without replacing common/traits.txt.
+personality = {
+    audacious = { special = yes }
+}
+background = {
+    cartographer = { random = no }
+}

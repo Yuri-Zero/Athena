@@ -1,0 +1,18 @@
+# These two traits are explicitly assigned to FRA_NAPOLEON only.
+personality = {
+    athena_napoleon_austerlitz = {
+        special = yes
+        attack = 3
+        morale = 0.20
+    }
+}
+
+background = {
+    athena_napoleon_grande_armee = {
+        special = yes
+        attack = 1
+        defence = 2
+        organisation = 0.15
+        speed = 0.10
+    }
+}

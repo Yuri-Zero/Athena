@@ -7,7 +7,8 @@ namespace v2 {
 // lexer or disk files.
 void installRulingParty();
 
-// Calls the stock effect factory (0x876b30) through the plugin's trampoline.
-// Used by other modules that need to create carrier effect objects.
+// Native factories append an object to the parent. Only the effect factory
+// also returns the new object. These wrappers bypass our keyword dispatch.
+void callOriginalTriggerFactory(void* parent, void* node, uint32_t key);
 void* callOriginalEffectFactory(void* parent, void* node, uint32_t key);
 }

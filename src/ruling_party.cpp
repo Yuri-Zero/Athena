@@ -1,5 +1,6 @@
 #include "v2.h"
 #include "ruling_party.h"
+#include "leader_runtime.h"
 #include <cstdint>
 #include <cstring>
 #include <string>
@@ -222,6 +223,7 @@ void* __cdecl createRulingEffect(void* parent, void* node) {
 void* __cdecl effectFactoryDispatch(void* parent, void* node) {
     try {
         if (isRulingPartyName(node)) return createRulingEffect(parent, node);
+        if (auto object=createLeaderEffect(parent,node)) return object;
         if (g_country_effect_creator) {
             using CreatorFn = void* (__cdecl*)(void*, void*);
             auto creator = reinterpret_cast<CreatorFn>(g_country_effect_creator);
@@ -272,12 +274,35 @@ __declspec(naked) void* rulingEffectFactoryHook() {
     }
 }
 
+__declspec(naked) void rulingTriggerFactoryTrampoline() {
+    __asm {
+        push ebp
+        mov ebp, esp
+        and esp, -8
+        jmp dword ptr [g_rp_trigger_resume]
+    }
+}
+
+static bool __cdecl extensionTrigger(void* parent,void* node){
+    return createCosmeticTrigger(parent,node) || createLeaderTrigger(parent,node);
+}
+
 __declspec(naked) void* rulingTriggerFactoryHook() {
     __asm {
         cmp dword ptr [esp+8], 0Fh
         jne normal
         push ecx
         push edx
+        push dword ptr [esp+0Ch]
+        push dword ptr [esp+8]
+        call extensionTrigger
+        add esp, 8
+        test al, al
+        je checkParty
+        pop edx
+        pop ecx
+        ret 8
+    checkParty:
         mov ecx, dword ptr [esp+0Ch]
         call dword ptr [g_rp_is_name]
         pop edx
@@ -309,6 +334,11 @@ void* callOriginalEffectFactory(void* parent, void* node, uint32_t key) {
     using Fn = void* (__thiscall*)(void*, void*, uint32_t);
     auto factory = reinterpret_cast<Fn>(&rulingEffectFactoryTrampoline);
     return factory(parent, node, key);
+}
+
+void callOriginalTriggerFactory(void* parent,void* node,uint32_t key) {
+    using TriggerFn = void (__thiscall*)(void*, void*, uint32_t);
+    reinterpret_cast<TriggerFn>(&rulingTriggerFactoryTrampoline)(parent,node,key);
 }
 
 void installRulingParty() {

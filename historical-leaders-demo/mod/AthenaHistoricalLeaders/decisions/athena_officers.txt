@@ -1,0 +1,148 @@
+political_decisions = {
+    athena_hl_appoint = {
+        potential = {
+            tag = RUS
+            ai = no
+            NOT = { year = 1837 }
+            NOT = { historical_leader_has_appeared = { id = RUS_ORLOV } }
+            NOT = { historical_leader_has_appeared = { id = RUS_SOKOLOV } }
+        }
+        allow = { always = yes }
+        effect = { country_event = { id = 981617 days = 0 } }
+        ai_will_do = { factor = 0 }
+    }
+
+    athena_hl_update_profile = {
+        potential = {
+            tag = RUS
+            ai = no
+            NOT = { has_country_flag = athena_hl_profile_updated }
+            has_historical_leader = { id = RUS_ORLOV type = general }
+            has_historical_leader = { id = RUS_SOKOLOV type = admiral }
+        }
+        allow = {
+            has_historical_leader = { id = RUS_ORLOV age = 40 personality = audacious }
+            has_historical_leader = { id = RUS_SOKOLOV age = 38 background = cartographer }
+        }
+        effect = {
+            set_leader_portrait = { id = RUS_ORLOV portrait = russian_general_1 }
+            set_leader_traits = { id = RUS_ORLOV background = innovative_tactician }
+            set_country_flag = athena_hl_profile_updated
+        }
+        ai_will_do = { factor = 0 }
+    }
+
+    athena_hl_dates = {
+        potential = {
+            tag = RUS
+            ai = no
+            NOT = { year = 1837 }
+            NOT = { has_country_flag = athena_hl_short_lives }
+            has_country_flag = athena_hl_profile_updated
+            has_historical_leader = { id = RUS_ORLOV }
+            has_historical_leader = { id = RUS_SOKOLOV }
+        }
+        allow = { always = yes }
+        effect = {
+            set_leader_death_date = { id = RUS_ORLOV death_date = 1836.2.1 }
+            set_leader_death_date = { id = RUS_SOKOLOV death_date = 1836.2.8 }
+            set_country_flag = athena_hl_short_lives
+        }
+        ai_will_do = { factor = 0 }
+    }
+
+    athena_hl_rebel = {
+        potential = {
+            tag = RUS
+            ai = no
+            has_country_flag = athena_hl_profile_updated
+            has_historical_leader = { id = RUS_ORLOV rebelled = no }
+        }
+        allow = {
+            has_historical_leader = { id = RUS_ORLOV personality = audacious background = innovative_tactician }
+        }
+        effect = { rebel_leader = { id = RUS_ORLOV } }
+        ai_will_do = { factor = 0 }
+    }
+
+    athena_hl_defect = {
+        potential = {
+            tag = RUS
+            ai = no
+            has_country_flag = athena_hl_profile_updated
+            has_historical_leader = { id = RUS_SOKOLOV defected = no }
+        }
+        allow = { exists = FRA }
+        effect = { defect_leader = { id = RUS_SOKOLOV target = FRA } }
+        ai_will_do = { factor = 0 }
+    }
+
+    athena_hl_report = {
+        potential = {
+            tag = RUS
+            ai = no
+            NOT = { has_country_flag = athena_hl_reported }
+            historical_leader_exists = { id = RUS_ORLOV country = REB rebelled = yes }
+            historical_leader_exists = { id = RUS_SOKOLOV country = FRA defected = yes }
+        }
+        allow = {
+            NOT = { has_historical_leader = { id = RUS_ORLOV } }
+            NOT = { has_historical_leader = { id = RUS_SOKOLOV } }
+        }
+        effect = { set_country_flag = athena_hl_reported }
+        ai_will_do = { factor = 0 }
+    }
+
+    athena_hl_remove = {
+        potential = {
+            tag = RUS
+            ai = no
+            has_country_flag = athena_hl_profile_updated
+            has_historical_leader = { id = RUS_ORLOV }
+            has_historical_leader = { id = RUS_SOKOLOV }
+        }
+        allow = { always = yes }
+        effect = {
+            kill_leader_name = "°¢ÁÐ¿ËÐ»¡¤°Â¶ûÂå·ò"
+            kill_leader_name = "Î¬¿ËÍÐ¡¤Ë÷¿ÆÂå·ò"
+        }
+        ai_will_do = { factor = 0 }
+    }
+
+    athena_hl_memorial = {
+        potential = {
+            tag = RUS
+            ai = no
+            NOT = { has_country_flag = athena_hl_archived }
+            historical_leader_has_appeared = { id = RUS_ORLOV }
+            historical_leader_has_appeared = { id = RUS_SOKOLOV }
+            NOT = { historical_leader_exists = { id = RUS_ORLOV } }
+            NOT = { historical_leader_exists = { id = RUS_SOKOLOV } }
+        }
+        allow = { always = yes }
+        effect = { set_country_flag = athena_hl_archived }
+        ai_will_do = { factor = 0 }
+    }
+
+    athena_hl_paskevich_defect = {
+        potential = {
+            tag = RUS
+            ai = no
+            has_leader_named = "Ivan Paskevich"
+        }
+        allow = { exists = FRA }
+        effect = { defect_leader = { name = "Ivan Paskevich" target = FRA } }
+        ai_will_do = { factor = 0 }
+    }
+
+    athena_hl_paskevich_rebel = {
+        potential = {
+            tag = FRA
+            ai = no
+            has_leader_named = "Ivan Paskevich"
+        }
+        allow = { always = yes }
+        effect = { rebel_leader = { name = "Ivan Paskevich" } }
+        ai_will_do = { factor = 0 }
+    }
+}

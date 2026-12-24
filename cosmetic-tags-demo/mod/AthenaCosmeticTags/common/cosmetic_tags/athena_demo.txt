@@ -1,0 +1,12 @@
+# V2Extend 0.16.0 | UTF-8
+RUS_SOVIET = {
+    name = "苏维埃社会主义共和国联盟"
+    adjective = "苏联"
+    flag = "RUS_communist.tga"
+    color = { 180 20 20 }
+}
+
+# Omitting the other fields restores the current government's defaults.
+RUS_DEMO_NAME = {
+    name = "俄罗斯联邦"
+}

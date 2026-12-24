@@ -41,7 +41,6 @@ std::atomic<bool> published=false;
 unsigned installed=0;
 std::mutex flagOverrideLock;
 std::unordered_map<unsigned,fs::path> flagOverrides;
-std::unordered_map<unsigned,std::string> flagOverrideInputs;
 std::atomic<bool> dynamicReady{false};
 std::atomic<unsigned> dynamicLayerIndex{0};
 std::atomic<Ptr> dynamicAtlas{0};
@@ -72,13 +71,8 @@ void planLayers(Ptr world,Ptr governments,unsigned count){
     routes.clear();
     dynamicReady.store(false,std::memory_order_release);
     dynamicAtlas.store(0,std::memory_order_release);
-    {
-        std::lock_guard lock(flagOverrideLock);
-        flagOverrides.clear();
-        flagOverrideInputs.clear();
-    }
-    resetCountryNameOverrides();
-    applyPendingCountryOverrides(world);
+    // Recreating the texture atlas is independent of switching scenarios.
+    // applyDynamicOverrides will repopulate it with the current selection.
     std::lock_guard lock(countryLock);
     installed=0;
     const unsigned size=at(world);
@@ -132,7 +126,7 @@ void planLayers(Ptr world,Ptr governments,unsigned count){
         }
     }
     const unsigned staticLayers=static_cast<unsigned>(layers.size());
-    // One empty neutral-layout atlas is always appended for change_tag_flag.
+    // One empty neutral-layout atlas is always appended for cosmetic_tag.
     // It gives every country a private tile without overwriting native atlases.
     layers.emplace_back();
     dynamicLayerIndex.store(count+staticLayers,std::memory_order_release);
@@ -177,7 +171,7 @@ void applyDynamicOverrides(Ptr atlas){
     std::lock_guard lock(flagOverrideLock);
     for(auto& [country,image]:flagOverrides){
         if(!loadFlagTile(atlas,country,image))
-            log("change_tag_flag: failed to restore flag for country %u from %ls",country,image.c_str());
+            log("cosmetic_tag: failed to restore flag for country %u from %ls",country,image.c_str());
     }
 }
 
@@ -256,7 +250,7 @@ Ptr nextFlagLayer(Ptr renderer,unsigned next,unsigned nativeCount) noexcept{
                 dynamicAtlas.store(atlas,std::memory_order_release);
                 dynamicReady.store(atlas!=0,std::memory_order_release);
                 applyDynamicOverrides(atlas);
-                log("change_tag_flag: runtime flag layer %u ready (atlas=%08X tex=%08X)",
+                log("cosmetic_tag: runtime flag layer %u ready (atlas=%08X tex=%08X)",
                     next-1,static_cast<unsigned>(atlas),
                     atlas?static_cast<unsigned>(at<Ptr>(atlas)):0u);
             }
@@ -327,26 +321,13 @@ bool setCountryFlagOverride(unsigned country,const std::string& file,
         return false;
     }
     flagOverrides[country]=image;
-    flagOverrideInputs[country]=file;
     return true;
 }
 
 bool clearCountryFlagOverride(unsigned country){
     std::lock_guard lock(flagOverrideLock);
     flagOverrides.erase(country);
-    flagOverrideInputs.erase(country);
     return true;
-}
-
-std::vector<std::pair<unsigned,std::string>> flagOverrideInputSnapshot(){
-    std::lock_guard lock(flagOverrideLock);
-    std::vector<std::pair<unsigned,std::string>> result;
-    result.reserve(flagOverrides.size());
-    for(auto& [country,image]:flagOverrides){
-        auto it=flagOverrideInputs.find(country);
-        if(it!=flagOverrideInputs.end()) result.emplace_back(country,it->second);
-    }
-    return result;
 }
 
 } // namespace flags

@@ -1,0 +1,16 @@
+country_event = {
+    id = 981815
+    title = "EVTNAME981815"
+    desc = "EVTDESC981815"
+    picture = "athena_napoleon_return"
+    is_triggered_only = yes
+
+    trigger = {
+        tag = FRA
+        has_historical_leader = FRA_NAPOLEON
+    }
+
+    option = {
+        name = "EVTOPTA981815"
+    }
+}
