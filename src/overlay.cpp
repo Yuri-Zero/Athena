@@ -1,4 +1,7 @@
 #include "v2.h"
+#include "sg_runtime.h"
+#include <cstring>
+#include "sg_player.h"
 #include "style.h"
 #include "markup.h"
 #include <commctrl.h>
@@ -329,9 +332,17 @@ int hit(POINT p){
     return -1;
 }
 LRESULT CALLBACK input(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp,UINT_PTR,DWORD_PTR){
+    static thread_local HWND captured=nullptr;
+    bool consumed=false,holding=false;
     {
         std::lock_guard lock(guard);
-        if(!queue.empty() && drawn){
+        if(queue.empty()){
+            auto& uiState=sg::runtime();
+            std::lock_guard uiLock(uiState.guard);
+            try{consumed=uiState.input(hwnd,msg,wp,lp);}
+            catch(...){uiState.cancel();}
+            holding=uiState.mouseHeld;
+        }else if(drawn){
             if(msg>=WM_MOUSEFIRST && msg<=WM_MOUSELAST){
                 auto index=hit({GET_X_LPARAM(lp),GET_Y_LPARAM(lp)});
                 if(msg==WM_LBUTTONDOWN || msg==WM_LBUTTONDBLCLK) pressed=index;
@@ -352,6 +363,20 @@ LRESULT CALLBACK input(HWND hwnd,UINT msg,WPARAM wp,LPARAM lp,UINT_PTR,DWORD_PTR
             }
         }
     }
+    // SetCapture and ReleaseCapture can synchronously re-enter a window procedure.
+    if(msg==WM_CAPTURECHANGED) captured=nullptr;
+    if(captured==hwnd && !holding){
+        captured=nullptr;
+        if(GetCapture()==hwnd) ReleaseCapture();
+    }
+    if(consumed){
+        if(holding && !GetCapture() && (msg==WM_LBUTTONDOWN || msg==WM_LBUTTONDBLCLK ||
+                                         msg==WM_RBUTTONDOWN || msg==WM_RBUTTONDBLCLK)){
+            SetCapture(hwnd);
+            if(GetCapture()==hwnd) captured=hwnd;
+        }
+        return 0;
+    }
     return DefSubclassProc(hwnd,msg,wp,lp);
 }
 struct Vertex{float x,y,z,rhw;DWORD rgba;float u,v;};
@@ -362,6 +387,33 @@ HRESULT quad(IDirect3DDevice9* dev,float x,float y,float w,float h,DWORD color,I
     dev->SetTextureStageState(0,D3DTSS_COLORARG1,tex?D3DTA_TEXTURE:D3DTA_DIFFUSE);
     return dev->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP,2,v,sizeof(Vertex));
 }
+void prepareDraw(IDirect3DDevice9* dev){
+    dev->SetVertexShader(nullptr);dev->SetPixelShader(nullptr);
+    dev->SetFVF(D3DFVF_XYZRHW|D3DFVF_DIFFUSE|D3DFVF_TEX1);
+    dev->SetRenderState(D3DRS_CULLMODE,D3DCULL_NONE);
+    dev->SetRenderState(D3DRS_LIGHTING,FALSE);
+    dev->SetRenderState(D3DRS_FOGENABLE,FALSE);
+    dev->SetRenderState(D3DRS_ZENABLE,FALSE);
+    dev->SetRenderState(D3DRS_ALPHATESTENABLE,FALSE);
+    dev->SetRenderState(D3DRS_SCISSORTESTENABLE,FALSE);
+    dev->SetRenderState(D3DRS_COLORWRITEENABLE,15);
+    dev->SetRenderState(D3DRS_STENCILENABLE,FALSE);
+    dev->SetRenderState(D3DRS_SEPARATEALPHABLENDENABLE,FALSE);
+    dev->SetRenderState(D3DRS_ALPHABLENDENABLE,TRUE);
+    dev->SetRenderState(D3DRS_SRCBLEND,D3DBLEND_SRCALPHA);
+    dev->SetRenderState(D3DRS_DESTBLEND,D3DBLEND_INVSRCALPHA);
+    dev->SetRenderState(D3DRS_BLENDOP,D3DBLENDOP_ADD);
+    dev->SetTextureStageState(0,D3DTSS_COLOROP,D3DTOP_SELECTARG1);
+    dev->SetTextureStageState(0,D3DTSS_ALPHAOP,D3DTOP_SELECTARG1);
+    dev->SetTextureStageState(0,D3DTSS_ALPHAARG1,D3DTA_DIFFUSE);
+    dev->SetTextureStageState(0,D3DTSS_TEXCOORDINDEX,0);
+    dev->SetTextureStageState(0,D3DTSS_TEXTURETRANSFORMFLAGS,D3DTTFF_DISABLE);
+    dev->SetTextureStageState(1,D3DTSS_COLOROP,D3DTOP_DISABLE);
+    dev->SetTextureStageState(1,D3DTSS_ALPHAOP,D3DTOP_DISABLE);
+    dev->SetSamplerState(0,D3DSAMP_MINFILTER,D3DTEXF_LINEAR);
+    dev->SetSamplerState(0,D3DSAMP_MAGFILTER,D3DTEXF_LINEAR);
+}
+#include "sg_paint.inl"
 bool render(IDirect3DDevice9* dev){
     if(queue.empty()) return true;
     auto& dlg=queue.front();
@@ -389,30 +441,7 @@ bool render(IDirect3DDevice9* dev){
     tex->UnlockRect(0);
     ComPtr<IDirect3DStateBlock9> state;
     if(FAILED(dev->CreateStateBlock(D3DSBT_ALL,&state))) return false;
-    dev->SetVertexShader(nullptr);dev->SetPixelShader(nullptr);
-    dev->SetFVF(D3DFVF_XYZRHW|D3DFVF_DIFFUSE|D3DFVF_TEX1);
-    dev->SetRenderState(D3DRS_CULLMODE,D3DCULL_NONE);
-    dev->SetRenderState(D3DRS_LIGHTING,FALSE);
-    dev->SetRenderState(D3DRS_FOGENABLE,FALSE);
-    dev->SetRenderState(D3DRS_ZENABLE,FALSE);
-    dev->SetRenderState(D3DRS_ALPHATESTENABLE,FALSE);
-    dev->SetRenderState(D3DRS_SCISSORTESTENABLE,FALSE);
-    dev->SetRenderState(D3DRS_COLORWRITEENABLE,15);
-    dev->SetRenderState(D3DRS_STENCILENABLE,FALSE);
-    dev->SetRenderState(D3DRS_SEPARATEALPHABLENDENABLE,FALSE);
-    dev->SetRenderState(D3DRS_ALPHABLENDENABLE,TRUE);
-    dev->SetRenderState(D3DRS_SRCBLEND,D3DBLEND_SRCALPHA);
-    dev->SetRenderState(D3DRS_DESTBLEND,D3DBLEND_INVSRCALPHA);
-    dev->SetRenderState(D3DRS_BLENDOP,D3DBLENDOP_ADD);
-    dev->SetTextureStageState(0,D3DTSS_COLOROP,D3DTOP_SELECTARG1);
-    dev->SetTextureStageState(0,D3DTSS_ALPHAOP,D3DTOP_SELECTARG1);
-    dev->SetTextureStageState(0,D3DTSS_ALPHAARG1,D3DTA_DIFFUSE);
-    dev->SetTextureStageState(0,D3DTSS_TEXCOORDINDEX,0);
-    dev->SetTextureStageState(0,D3DTSS_TEXTURETRANSFORMFLAGS,D3DTTFF_DISABLE);
-    dev->SetTextureStageState(1,D3DTSS_COLOROP,D3DTOP_DISABLE);
-    dev->SetTextureStageState(1,D3DTSS_ALPHAOP,D3DTOP_DISABLE);
-    dev->SetSamplerState(0,D3DSAMP_MINFILTER,D3DTEXF_LINEAR);
-    dev->SetSamplerState(0,D3DSAMP_MAGFILTER,D3DTEXF_LINEAR);
+    prepareDraw(dev);
     if(style.dim) quad(dev,0,0,(float)vp.Width,(float)vp.Height,DWORD(style.dim)<<24,nullptr);
     HRESULT result=quad(dev,x,y,w,h,0xffffffff,tex.Get());
     CURSORINFO cursor{sizeof(CURSORINFO)};
@@ -443,7 +472,24 @@ void finishFrame(IDirect3DDevice9* dev){
         log("final scene ready=%d %ux%u",ready,pp.BackBufferWidth,pp.BackBufferHeight);
     }
     heartbeat=GetTickCount64();
-    if(queue.empty() || choice==-2) return;
+    if(queue.empty()){
+        if(!ready) return;
+        auto& uiState=sg::runtime();
+        std::lock_guard uiLock(uiState.guard);
+        if(uiState.bindings.empty() && uiState.loaded && !uiState.reload) return;
+        try{
+            D3DVIEWPORT9 vp{};
+            RECT client{};
+            POINT p{};
+            if(FAILED(dev->GetViewport(&vp)) || !GetClientRect(window,&client)) return;
+            if(GetCursorPos(&p) && ScreenToClient(window,&p)) uiState.cursor=p;
+            uiState.update(sg::playerCountry(),vp,client);
+            if(queue.empty() && !scripted::render(dev)) uiState.resetView();
+        }catch(const std::exception& e){log("scripted_gui: %s",e.what());uiState.resetView();}
+        catch(...){log("scripted_gui: render exception");uiState.resetView();}
+        return;
+    }
+    if(choice==-2) return;
     try{
         if(ready && render(dev)){
             if(!drawn) log("first draw id=%d",queue.front().id);
@@ -461,6 +507,11 @@ bool show(Dialog dlg){
         log("using game UI id=%d",dlg.id);return false;
     }
     log("queued id=%d",dlg.id);
+    if(queue.empty()){
+        auto& uiState=sg::runtime();
+        std::lock_guard uiLock(uiState.guard);
+        uiState.cancel();uiState.held.clear();uiState.pending.clear();
+    }
     queue.emplace_back(std::move(dlg));return true;
 }
 void close(Ptr owner){

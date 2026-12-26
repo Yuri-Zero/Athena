@@ -1,0 +1,521 @@
+guiTypes = {
+    containerWindowType = {
+        name = rcw_start
+        orientation = lower_left  position = { 18 -18 }  size = { 222 46 }  transparent = yes  moveable = no
+        buttonType = {
+            name = open  position = { 0 0 }  size = { 222 46 }
+            buttonText = "末班电报 · 俄国内战　 F7"  fontSize = 16  bold = yes  shortcut = F7
+            pdx_tooltip = "在本局重演俄国内战。选择阵营后会实际移交省份，请先另存。"
+            background = 142432 border = BFA06C hover = 344B60 color = F6DDA6
+        }
+        containerWindowType = {
+            position = { 4 4 }  size = { 4 38 }
+            background = CE4D43
+        }
+        containerWindowType = {
+            position = { 8 4 }  size = { 4 38 }
+            background = E4DFCD
+        }
+        containerWindowType = {
+            position = { 12 4 }  size = { 4 38 }
+            background = 4888C4
+        }
+    }
+    containerWindowType = {
+        name = rcw_back
+        orientation = lower_left  position = { 18 -18 }  size = { 222 46 }  transparent = yes  moveable = no
+        buttonType = {
+            name = open  position = { 0 0 }  size = { 222 46 }
+            buttonText = "内战战报　 F7"  fontSize = 16  bold = yes  shortcut = F7
+            pdx_tooltip = "重新打开军图。"
+            background = 142432 border = BFA06C hover = 344B60 color = F6DDA6
+        }
+        containerWindowType = {
+            position = { 4 4 }  size = { 4 38 }
+            background = CE4D43
+        }
+        containerWindowType = {
+            position = { 8 4 }  size = { 4 38 }
+            background = E4DFCD
+        }
+        containerWindowType = {
+            position = { 12 4 }  size = { 4 38 }
+            background = 4888C4
+        }
+    }
+    containerWindowType = {
+        name = rcw_front
+        orientation = center  size = { 1064 628 }
+        title = "末班电报      /      俄罗斯内战                                        [GetDate]"
+        modal = yes  dim = 132  closable = yes  moveable = yes
+        background = 101D28 border = BC9B63 accent = F3D493 color = F0E8D8
+        containerWindowType = {
+            position = { 14 54 }  size = { 768 48 }
+            background = 182C3A
+        }
+        containerWindowType = {
+            position = { 796 54 }  size = { 254 48 }
+            background = 20303A
+        }
+        containerWindowType = {
+            position = { 30 65 }  size = { 7 25 }
+            background = E16351
+        }
+        instantTextBoxType = {
+            position = { 48 61 }  size = { 80 32 }
+            text = "红军"  color = E16351  fontSize = 17  format = left  bold = yes
+        }
+        instantTextBoxType = {
+            position = { 124 61 }  size = { 120 32 }
+            text = "[?r] 区    [?rpct]%"  color = F2E9D7  fontSize = 17  format = right  bold = yes
+        }
+        containerWindowType = {
+            position = { 284 65 }  size = { 7 25 }
+            background = 639EE0
+        }
+        instantTextBoxType = {
+            position = { 302 61 }  size = { 80 32 }
+            text = "白军"  color = 639EE0  fontSize = 17  format = left  bold = yes
+        }
+        instantTextBoxType = {
+            position = { 378 61 }  size = { 120 32 }
+            text = "[?b] 区    [?bpct]%"  color = F2E9D7  fontSize = 17  format = right  bold = yes
+        }
+        containerWindowType = {
+            position = { 533 65 }  size = { 7 25 }
+            background = EBE6D6
+        }
+        instantTextBoxType = {
+            position = { 551 61 }  size = { 80 32 }
+            text = "第三方"  color = EBE6D6  fontSize = 17  format = left  bold = yes
+        }
+        instantTextBoxType = {
+            position = { 627 61 }  size = { 120 32 }
+            text = "[?other] 区    [?otherpct]%"  color = F2E9D7  fontSize = 17  format = right  bold = yes
+        }
+        instantTextBoxType = {
+            position = { 810 61 }  size = { 226 32 }
+            text = "我方  [RCWCommand]        第 [?turn] 回合"  color = EDC984  fontSize = 16  format = center  bold = yes
+        }
+        iconType = {
+            name = theater  position = { 14 110 }  size = { 768 408 }
+            spriteType = GFX_rcw_base
+        }
+        iconType = {
+            name = area1  position = { 48 138 }  size = { 148 124 }
+            spriteType = GFX_rcw_area1
+        }
+        iconType = {
+            name = area2  position = { 57 253 }  size = { 73 86 }
+            spriteType = GFX_rcw_area2
+        }
+        iconType = {
+            name = area3  position = { 25 331 }  size = { 65 66 }
+            spriteType = GFX_rcw_area3
+        }
+        iconType = {
+            name = area4  position = { 71 297 }  size = { 102 74 }
+            spriteType = GFX_rcw_area4
+        }
+        iconType = {
+            name = area5  position = { 83 340 }  size = { 123 69 }
+            spriteType = GFX_rcw_area5
+        }
+        iconType = {
+            name = area6  position = { 111 386 }  size = { 99 58 }
+            spriteType = GFX_rcw_area6
+        }
+        iconType = {
+            name = area7  position = { 177 362 }  size = { 67 61 }
+            spriteType = GFX_rcw_area7
+        }
+        iconType = {
+            name = area8  position = { 208 350 }  size = { 90 102 }
+            spriteType = GFX_rcw_area8
+        }
+        iconType = {
+            name = area9  position = { 240 426 }  size = { 89 63 }
+            spriteType = GFX_rcw_area9
+        }
+        iconType = {
+            name = area10  position = { 119 138 }  size = { 147 164 }
+            spriteType = GFX_rcw_area10
+        }
+        iconType = {
+            name = area11  position = { 204 118 }  size = { 210 150 }
+            spriteType = GFX_rcw_area11
+        }
+        iconType = {
+            name = area12  position = { 138 200 }  size = { 138 150 }
+            spriteType = GFX_rcw_area12
+        }
+        iconType = {
+            name = area13  position = { 175 295 }  size = { 99 79 }
+            spriteType = GFX_rcw_area13
+        }
+        iconType = {
+            name = area14  position = { 258 166 }  size = { 145 153 }
+            spriteType = GFX_rcw_area14
+        }
+        iconType = {
+            name = area15  position = { 257 298 }  size = { 159 134 }
+            spriteType = GFX_rcw_area15
+        }
+        iconType = {
+            name = area16  position = { 293 166 }  size = { 166 190 }
+            spriteType = GFX_rcw_area16
+        }
+        iconType = {
+            name = area17  position = { 397 226 }  size = { 121 170 }
+            spriteType = GFX_rcw_area17
+        }
+        iconType = {
+            name = area18  position = { 452 147 }  size = { 115 192 }
+            spriteType = GFX_rcw_area18
+        }
+        iconType = {
+            name = area19  position = { 520 195 }  size = { 129 163 }
+            spriteType = GFX_rcw_area19
+        }
+        iconType = {
+            name = area20  position = { 586 175 }  size = { 168 175 }
+            spriteType = GFX_rcw_area20
+        }
+        iconType = {
+            name = edges  position = { 14 110 }  size = { 768 408 }
+            spriteType = GFX_rcw_edges
+        }
+        buttonType = {
+            name = pin1  position = { 95 207 }  size = { 38 22 }
+            buttonText = "芬兰"  fontSize = 13  bold = yes
+            pdx_tooltip = "芬兰  /  赫尔辛基  ·  14省，共5%。点击查看战区情报。"
+            background = 142736 border = A38F6D hover = 536575 color = F5ECD7
+        }
+        containerWindowType = {
+            name = pick1  position = { 95 229 }  size = { 38 3 }
+            background = FFD280
+        }
+        buttonType = {
+            name = pin2  position = { 64 291 }  size = { 51 22 }
+            buttonText = "波罗的"  fontSize = 13  bold = yes
+            pdx_tooltip = "波罗的  /  里加  ·  17省，共5%。点击查看战区情报。"
+            background = 142736 border = A38F6D hover = 536575 color = F5ECD7
+        }
+        containerWindowType = {
+            name = pick2  position = { 64 313 }  size = { 51 3 }
+            background = FFD280
+        }
+        buttonType = {
+            name = pin3  position = { 34 363 }  size = { 38 22 }
+            buttonText = "波兰"  fontSize = 13  bold = yes
+            pdx_tooltip = "波兰  /  华沙  ·  11省，共5%。点击查看战区情报。"
+            background = 142736 border = A38F6D hover = 536575 color = F5ECD7
+        }
+        containerWindowType = {
+            name = pick3  position = { 34 385 }  size = { 38 3 }
+            background = FFD280
+        }
+        buttonType = {
+            name = pin4  position = { 111 323 }  size = { 38 22 }
+            buttonText = "白俄"  fontSize = 13  bold = yes
+            pdx_tooltip = "白俄罗斯  /  明斯克  ·  15省，共5%。点击查看战区情报。"
+            background = 142736 border = A38F6D hover = 536575 color = F5ECD7
+        }
+        containerWindowType = {
+            name = pick4  position = { 111 345 }  size = { 38 3 }
+            background = FFD280
+        }
+        buttonType = {
+            name = pin5  position = { 133 365 }  size = { 38 22 }
+            buttonText = "基辅"  fontSize = 13  bold = yes
+            pdx_tooltip = "乌克兰  /  基辅  ·  10省，共5%。点击查看战区情报。"
+            background = 142736 border = A38F6D hover = 536575 color = F5ECD7
+        }
+        containerWindowType = {
+            name = pick5  position = { 133 387 }  size = { 38 3 }
+            background = FFD280
+        }
+        buttonType = {
+            name = pin6  position = { 122 405 }  size = { 38 22 }
+            buttonText = "黑海"  fontSize = 13  bold = yes
+            pdx_tooltip = "黑海  /  敖德萨  ·  11省，共5%。点击查看战区情报。"
+            background = 142736 border = A38F6D hover = 536575 color = F5ECD7
+        }
+        containerWindowType = {
+            name = pick6  position = { 122 427 }  size = { 38 3 }
+            background = FFD280
+        }
+        buttonType = {
+            name = pin7  position = { 196 373 }  size = { 51 22 }
+            buttonText = "顿巴斯"  fontSize = 13  bold = yes
+            pdx_tooltip = "顿巴斯  /  哈尔科夫  ·  7省，共5%。点击查看战区情报。"
+            background = 142736 border = A38F6D hover = 536575 color = F5ECD7
+        }
+        containerWindowType = {
+            name = pick7  position = { 196 395 }  size = { 51 3 }
+            background = FFD280
+        }
+        buttonType = {
+            name = pin8  position = { 232 410 }  size = { 38 22 }
+            buttonText = "顿河"  fontSize = 13  bold = yes
+            pdx_tooltip = "顿河  /  罗斯托夫  ·  9省，共5%。点击查看战区情报。"
+            background = 142736 border = A38F6D hover = 536575 color = F5ECD7
+        }
+        containerWindowType = {
+            name = pick8  position = { 232 432 }  size = { 38 3 }
+            background = FFD280
+        }
+        buttonType = {
+            name = pin9  position = { 273 446 }  size = { 51 22 }
+            buttonText = "高加索"  fontSize = 13  bold = yes
+            pdx_tooltip = "高加索  /  第比利斯  ·  21省，共5%。点击查看战区情报。"
+            background = 142736 border = A38F6D hover = 536575 color = F5ECD7
+        }
+        containerWindowType = {
+            name = pick9  position = { 273 468 }  size = { 51 3 }
+            background = FFD280
+        }
+        buttonType = {
+            name = pin10  position = { 132 244 }  size = { 64 22 }
+            buttonText = "彼得格勒"  fontSize = 13  bold = yes
+            pdx_tooltip = "彼得格勒  /  彼得格勒  ·  13省，共5%。点击查看战区情报。"
+            background = 142736 border = A38F6D hover = 536575 color = F5ECD7
+        }
+        containerWindowType = {
+            name = pick10  position = { 132 266 }  size = { 64 3 }
+            background = FFD280
+        }
+        buttonType = {
+            name = pin11  position = { 263 186 }  size = { 38 22 }
+            buttonText = "北方"  fontSize = 13  bold = yes
+            pdx_tooltip = "北方  /  阿尔汉格尔斯克  ·  13省，共5%。点击查看战区情报。"
+            background = 142736 border = A38F6D hover = 536575 color = F5ECD7
+        }
+        containerWindowType = {
+            name = pick11  position = { 263 208 }  size = { 38 3 }
+            background = FFD280
+        }
+        buttonType = {
+            name = pin12  position = { 190 283 }  size = { 51 22 }
+            buttonText = "莫斯科"  fontSize = 13  bold = yes
+            pdx_tooltip = "莫斯科  /  莫斯科  ·  19省，共5%。点击查看战区情报。"
+            background = 142736 border = A38F6D hover = 536575 color = F5ECD7
+        }
+        containerWindowType = {
+            name = pick12  position = { 190 305 }  size = { 51 3 }
+            background = FFD280
+        }
+        buttonType = {
+            name = pin13  position = { 197 331 }  size = { 38 22 }
+            buttonText = "黑土"  fontSize = 13  bold = yes
+            pdx_tooltip = "黑土  /  库尔斯克  ·  5省，共5%。点击查看战区情报。"
+            background = 142736 border = A38F6D hover = 536575 color = F5ECD7
+        }
+        containerWindowType = {
+            name = pick13  position = { 197 353 }  size = { 38 3 }
+            background = FFD280
+        }
+        buttonType = {
+            name = pin14  position = { 292 265 }  size = { 51 22 }
+            buttonText = "伏尔加"  fontSize = 13  bold = yes
+            pdx_tooltip = "伏尔加  /  喀山  ·  11省，共5%。点击查看战区情报。"
+            background = 142736 border = A38F6D hover = 536575 color = F5ECD7
+        }
+        containerWindowType = {
+            name = pick14  position = { 292 287 }  size = { 51 3 }
+            background = FFD280
+        }
+        buttonType = {
+            name = pin15  position = { 308 355 }  size = { 38 22 }
+            buttonText = "里海"  fontSize = 13  bold = yes
+            pdx_tooltip = "里海  /  察里津  ·  12省，共5%。点击查看战区情报。"
+            background = 142736 border = A38F6D hover = 536575 color = F5ECD7
+        }
+        containerWindowType = {
+            name = pick15  position = { 308 377 }  size = { 38 3 }
+            background = FFD280
+        }
+        buttonType = {
+            name = pin16  position = { 365 235 }  size = { 51 22 }
+            buttonText = "乌拉尔"  fontSize = 13  bold = yes
+            pdx_tooltip = "乌拉尔  /  叶卡捷琳堡  ·  14省，共5%。点击查看战区情报。"
+            background = 142736 border = A38F6D hover = 536575 color = F5ECD7
+        }
+        containerWindowType = {
+            name = pick16  position = { 365 257 }  size = { 51 3 }
+            background = FFD280
+        }
+        buttonType = {
+            name = pin17  position = { 426 282 }  size = { 64 22 }
+            buttonText = "鄂木斯克"  fontSize = 13  bold = yes
+            pdx_tooltip = "西西伯利亚  /  鄂木斯克  ·  10省，共5%。点击查看战区情报。"
+            background = 142736 border = A38F6D hover = 536575 color = F5ECD7
+        }
+        containerWindowType = {
+            name = pick17  position = { 426 304 }  size = { 64 3 }
+            background = FFD280
+        }
+        buttonType = {
+            name = pin18  position = { 487 235 }  size = { 51 22 }
+            buttonText = "叶尼塞"  fontSize = 13  bold = yes
+            pdx_tooltip = "叶尼塞  /  克拉斯诺亚尔斯克  ·  15省，共5%。点击查看战区情报。"
+            background = 142736 border = A38F6D hover = 536575 color = F5ECD7
+        }
+        containerWindowType = {
+            name = pick18  position = { 487 257 }  size = { 51 3 }
+            background = FFD280
+        }
+        buttonType = {
+            name = pin19  position = { 565 284 }  size = { 51 22 }
+            buttonText = "贝加尔"  fontSize = 13  bold = yes
+            pdx_tooltip = "贝加尔  /  伊尔库茨克  ·  17省，共5%。点击查看战区情报。"
+            background = 142736 border = A38F6D hover = 536575 color = F5ECD7
+        }
+        containerWindowType = {
+            name = pick19  position = { 565 306 }  size = { 51 3 }
+            background = FFD280
+        }
+        buttonType = {
+            name = pin20  position = { 628 234 }  size = { 38 22 }
+            buttonText = "远东"  fontSize = 13  bold = yes
+            pdx_tooltip = "远东  /  雅库茨克  ·  20省，共5%。点击查看战区情报。"
+            background = 142736 border = A38F6D hover = 536575 color = F5ECD7
+        }
+        containerWindowType = {
+            name = pick20  position = { 628 256 }  size = { 38 3 }
+            background = FFD280
+        }
+        instantTextBoxType = {
+            position = { 441 435 }  size = { 245 22 }
+            text = "俄 罗 斯   ·   战 区 图"  color = EDC984  fontSize = 16  format = center  bold = yes
+        }
+        instantTextBoxType = {
+            position = { 435 460 }  size = { 257 22 }
+            text = "20 个枢纽    /    每区 5%"  color = B4C5CB  fontSize = 14  format = center
+        }
+        containerWindowType = {
+            position = { 796 110 }  size = { 254 408 }
+            background = 192D3B
+        }
+        containerWindowType = {
+            position = { 796 110 }  size = { 254 2 }
+            background = A28756
+        }
+        instantTextBoxType = {
+            position = { 812 121 }  size = { 220 24 }
+            text = "战区情报"  color = B4C5CB  fontSize = 14  format = left
+        }
+        instantTextBoxType = {
+            position = { 812 149 }  size = { 225 32 }
+            text = "[RCWArea]"  color = EDC984  fontSize = 22  format = left  bold = yes
+        }
+        instantTextBoxType = {
+            position = { 812 183 }  size = { 225 24 }
+            text = "[RCWHub]"  color = F2E9D7  fontSize = 15  format = left
+        }
+        containerWindowType = {
+            position = { 812 214 }  size = { 222 1 }
+            background = 42515A
+        }
+        instantTextBoxType = {
+            position = { 812 225 }  size = { 224 26 }
+            text = "控制方     [RCWHeld]"  color = F2E9D7  fontSize = 16  format = left  bold = yes
+        }
+        instantTextBoxType = {
+            position = { 812 254 }  size = { 224 24 }
+            text = "补给储备    [?stock] / 12"  color = B4C5CB  fontSize = 15  format = left
+        }
+        progressBarType = {
+            name = supply  position = { 812 283 }  size = { 222 6 }
+            min = 0  max = 12  bind = stock  color = DCB36B  background = 384B58
+        }
+        containerWindowType = {
+            position = { 14 528 }  size = { 1036 82 }
+            background = 192B38
+        }
+        instantTextBoxType = {
+            position = { 29 539 }  size = { 132 26 }
+            text = "首占奖励"  color = EDC984  fontSize = 17  format = left  bold = yes
+        }
+        instantTextBoxType = {
+            position = { 29 570 }  size = { 143 24 }
+            text = "每档仅授予一次"  color = B4C5CB  fontSize = 14  format = left
+        }
+        containerWindowType = {
+            position = { 180 542 }  size = { 1 54 }
+            background = 485561
+        }
+        instantTextBoxType = {
+            position = { 197 539 }  size = { 188 26 }
+            text = "25%    军工动员"  color = EDC984  fontSize = 16  format = left  bold = yes pdx_tooltip = "国库 +£25,000。三年内工厂吞吐和资源产出提高 5%。"
+        }
+        instantTextBoxType = {
+            position = { 197 570 }  size = { 189 24 }
+            text = "[RCWClaim25]"  color = F2E9D7  fontSize = 15  format = left pdx_tooltip = "国库 +£25,000。三年内工厂吞吐和资源产出提高 5%。"
+        }
+        containerWindowType = {
+            position = { 396 542 }  size = { 1 54 }
+            background = 485561
+        }
+        instantTextBoxType = {
+            position = { 413 539 }  size = { 188 26 }
+            text = "50%    总动员令"  color = EDC984  fontSize = 16  format = left  bold = yes pdx_tooltip = "国库 +£40,000、领导力 +60。三年内提高动员比例与领导力，减少动员经济影响。"
+        }
+        instantTextBoxType = {
+            position = { 413 570 }  size = { 189 24 }
+            text = "[RCWClaim50]"  color = F2E9D7  fontSize = 15  format = left pdx_tooltip = "国库 +£40,000、领导力 +60。三年内提高动员比例与领导力，减少动员经济影响。"
+        }
+        containerWindowType = {
+            position = { 612 542 }  size = { 1 54 }
+            background = 485561
+        }
+        instantTextBoxType = {
+            position = { 629 539 }  size = { 188 26 }
+            text = "75%    参谋总部"  color = EDC984  fontSize = 16  format = left  bold = yes pdx_tooltip = "国库 +£60,000、基础威望 +30。三年内组织恢复 +10%、陆军组织度 +5%、初始经验增加，补给消耗降低 5%。"
+        }
+        instantTextBoxType = {
+            position = { 629 570 }  size = { 189 24 }
+            text = "[RCWClaim75]"  color = F2E9D7  fontSize = 15  format = left pdx_tooltip = "国库 +£60,000、基础威望 +30。三年内组织恢复 +10%、陆军组织度 +5%、初始经验增加，补给消耗降低 5%。"
+        }
+        containerWindowType = {
+            position = { 828 542 }  size = { 1 54 }
+            background = 485561
+        }
+        instantTextBoxType = {
+            position = { 845 539 }  size = { 188 26 }
+            text = "100%    统一俄罗斯"  color = EDC984  fontSize = 16  format = left  bold = yes pdx_tooltip = "控制全部二十个枢纽，内战结束，宣布胜方。"
+        }
+        instantTextBoxType = {
+            position = { 845 570 }  size = { 180 24 }
+            text = "全境控制后自动结算"  color = B4C5CB  fontSize = 14  format = left
+        }
+        instantTextBoxType = {
+            position = { 812 302 }  size = { 224 24 }
+            text = "[RCWPlan]"  color = F2E9D7  fontSize = 15  format = left
+        }
+        containerWindowType = {
+            position = { 812 335 }  size = { 222 1 }
+            background = 42515A
+        }
+        instantTextBoxType = {
+            position = { 812 345 }  size = { 224 26 }
+            text = "敌情    [RCWIntent]"  color = EDC984  fontSize = 16  format = left  bold = yes
+        }
+        instantTextBoxType = {
+            position = { 812 375 }  size = { 224 24 }
+            text = "[RCWDispatch]"  color = B4C5CB  fontSize = 14  format = left
+        }
+        buttonType = {
+            name = mode  position = { 812 409 }  size = { 222 36 }
+            buttonText = "[RCWMode]"  fontSize = 15  bold = yes
+            pdx_tooltip = "切换命令。整补恢复 6 点补给，同时让敌军行动一次。点击地名切回进军。"
+            background = 233747 border = 5B7887 hover = 3B5363 color = D0DDE0
+        }
+        buttonType = {
+            name = order  position = { 812 455 }  size = { 222 46 }
+            buttonText = "[RCWOrder]"  fontSize = 18  bold = yes
+            pdx_tooltip = "执行本回合。若抢先进入敌方的进攻目标，可阻断这次攻势。"
+            background = 794031 border = C79D61 hover = A4583F color = FFF0CA
+        }
+    }
+}

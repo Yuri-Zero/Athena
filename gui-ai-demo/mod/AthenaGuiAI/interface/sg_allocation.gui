@@ -1,0 +1,42 @@
+guiTypes = {
+    containerWindowType = {
+        name = allocation_panel
+        title = "预算分配"
+        size = { 444 232 }
+        orientation = center
+        shortcut = F8
+        closable = yes
+        moveable = yes
+
+        instantTextBoxType = {
+            position = { 24 52 }
+            size = { 396 28 }
+            text = "已分配  [?alloc_used] / 3      投资  [?alloc_invest]      储备  [?alloc_reserve]"
+        }
+        progressBarType = {
+            position = { 24 88 }
+            size = { 396 12 }
+            min = 0
+            max = 3
+            bind = alloc_used
+            color = E3BD76
+        }
+        buttonType = {
+            name = invest
+            position = { 24 122 }
+            size = { 190 46 }
+            buttonText = "投资一份"
+        }
+        buttonType = {
+            name = reserve
+            position = { 230 122 }
+            size = { 190 46 }
+            buttonText = "储备一份"
+        }
+        instantTextBoxType = {
+            position = { 24 184 }
+            size = { 396 28 }
+            text = "仅分配界面点数，不影响国库。"
+        }
+    }
+}

@@ -1,0 +1,107 @@
+# Austria, 1836. The invoice can be settled in a later session.
+country_event = {
+    id = 982470
+    title = "AF21_OFFER"
+    desc = "AF21_OFFER_DESC"
+    is_triggered_only = yes
+    trigger = {
+        tag = AUS owns = 619 exists = PRU
+        NOT = { has_variable = af21_batches }
+        NOT = { has_country_flag = af21_paid }
+    }
+    option = {
+        name = "AF21_LARGE"
+        hidden_effect = {
+            PRU = { save_event_target_as = af21_partner }
+            619 = { save_event_target_as = af21_city }
+            set_variable = { af21_batches = 5 }
+        }
+    }
+    option = {
+        name = "AF21_SMALL"
+        hidden_effect = {
+            PRU = { save_event_target_as = af21_partner }
+            619 = { save_event_target_as = af21_city }
+            set_variable = { af21_batches = 3 }
+        }
+    }
+    option = { name = "AF21_CANCEL" }
+}
+
+country_event = {
+    id = 982471
+    title = "AF21_DELIVERY"
+    desc = "AF21_DELIVERY_DESC"
+    is_triggered_only = yes
+    trigger = {
+        tag = AUS has_variable = af21_batches
+        NOT = { has_country_flag = af21_paid }
+    }
+    option = {
+        name = "AF21_PAY"
+        hidden_effect = {
+            if = {
+                limit = {
+                    tag = AUS owns = 619 exists = PRU
+                    has_event_target = af21_partner
+                    has_event_target = af21_city
+                    event_target:af21_partner = { tag = PRU }
+                    NOT = { has_country_flag = af21_paid }
+                }
+                if = {
+                    limit = { check_variable = { af21_batches >= 5 } }
+                    set_variable = { af21_rate = 0.90 }
+                }
+                else_if = {
+                    limit = { check_variable = { af21_batches >= 3 } }
+                    set_variable = { af21_rate = 1 }
+                }
+                else = { set_variable = { af21_rate = 1.1 } }
+                calculate_variable = { var = af21_bill expression = "round(af21_batches * 60 * af21_rate)" }
+                set_variable = { af21_places = "af21_batches * 500" }
+                if = {
+                    limit = { check_variable = { game:treasury >= var:af21_bill } }
+                    set_variable = { af21_cost = "-af21_bill" }
+                    money = var:af21_cost
+                    event_target:af21_partner = {
+                        money = root:af21_bill
+                        add_to_variable = { af21_received = root:af21_bill }
+                        log_variable = af21_received
+                    }
+                    convert_pop_amount = {
+                        province = event_target:af21_city
+                        limit = { type = artisans }
+                        target = craftsmen
+                        amount = var:af21_places
+                    }
+                    set_country_flag = af21_paid
+                    log_variable = af21_bill
+                    log_variable = af21_places
+                    clear_event_target = af21_partner
+                    clear_event_target = af21_city
+                    clear_variable = af21_batches
+                    clear_variable = af21_cost
+                    clear_variable = af21_rate
+                    country_event = { id = 982472 }
+                }
+                else = { country_event = { id = 982473 } }
+            }
+            else = { country_event = { id = 982473 } }
+        }
+    }
+    option = { name = "AF21_WAIT" }
+}
+country_event = {
+    id = 982472
+    title = "AF21_DONE"
+    desc = "AF21_DONE_DESC"
+    is_triggered_only = yes
+    option = { name = "AF21_OK" }
+}
+country_event = {
+    id = 982473
+    title = "AF21_HOLD"
+    desc = "AF21_HOLD_DESC"
+    is_triggered_only = yes
+    option = { name = "AF21_OK" }
+}

@@ -1,0 +1,29 @@
+political_decisions = {
+    af21_order = {
+        potential = {
+            ai = no
+            tag = AUS
+            NOT = { has_variable = af21_batches }
+            NOT = { has_country_flag = af21_paid }
+        }
+        allow = { owns = 619 exists = PRU }
+        effect = { country_event = { id = 982470 } }
+        ai_will_do = { factor = 0 }
+    }
+    af21_settle = {
+        potential = {
+            ai = no
+            tag = AUS
+            has_variable = af21_batches
+            NOT = { has_country_flag = af21_paid }
+        }
+        allow = {
+            has_event_target = af21_partner
+            has_event_target = af21_city
+            exists = PRU
+            owns = 619
+        }
+        effect = { country_event = { id = 982471 } }
+        ai_will_do = { factor = 0 }
+    }
+}

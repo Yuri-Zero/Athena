@@ -1,0 +1,756 @@
+# The war is resolved by the campaign scripts. Do not pay the threshold
+# rewards here. These events provide the player's choices and reports.
+country_event = {
+    id = 987300
+    title = "RCW_STATION_TITLE"
+    desc = "RCW_STATION_DESC"
+    picture = "Revolution"
+    is_triggered_only = yes
+    trigger = {
+        tag = RUS
+        NOT = { has_global_flag = rcw_active }
+        NOT = { has_global_flag = rcw_done }
+    }
+    Superevent = yes
+    SuperEventStyle = "RCWStation"
+    SuperEventpicture = "media/rising.png"
+
+    option = {
+        name = "RCW_STATION_RED"
+        custom_effect_tooltip = "RCW_STATION_RED_TIP"
+        hidden_effect = {
+            clr_country_flag = rcw_pending
+            set_global_flag = rcw_active
+            set_global_flag = rcw_player_red
+            capital = 1008
+            any_owned = {
+                limit = {
+                    OR = {
+                        province_id = 979
+                        province_id = 1045
+                        province_id = 1046
+                        province_id = 1047
+                        province_id = 1048
+                        province_id = 1049
+                        province_id = 1050
+                        province_id = 1051
+                        province_id = 1056
+                        province_id = 1034
+                        province_id = 1035
+                        province_id = 1042
+                        province_id = 1043
+                        province_id = 1044
+                        province_id = 1058
+                        province_id = 1059
+                        province_id = 1060
+                        province_id = 1061
+                        province_id = 1062
+                        province_id = 1065
+                        province_id = 2682
+                        province_id = 2685
+                        province_id = 2690
+                        province_id = 1063
+                        province_id = 1064
+                        province_id = 1066
+                        province_id = 1067
+                        province_id = 1068
+                        province_id = 1184
+                        province_id = 1187
+                        province_id = 2683
+                        province_id = 2686
+                        province_id = 2698
+                        province_id = 1070
+                        province_id = 1077
+                        province_id = 2615
+                        province_id = 2646
+                        province_id = 2655
+                        province_id = 2656
+                        province_id = 2657
+                        province_id = 2675
+                        province_id = 2680
+                        province_id = 2681
+                        province_id = 2691
+                        province_id = 2692
+                        province_id = 2693
+                        province_id = 2694
+                        province_id = 2701
+                    }
+                }
+                secede_province = RUT
+            }
+            any_owned = {
+                limit = {
+                    OR = {
+                        province_id = 336
+                        province_id = 337
+                        province_id = 338
+                        province_id = 339
+                        province_id = 340
+                        province_id = 341
+                        province_id = 342
+                        province_id = 343
+                        province_id = 344
+                        province_id = 345
+                        province_id = 346
+                        province_id = 347
+                        province_id = 348
+                        province_id = 982
+                        province_id = 349
+                        province_id = 350
+                        province_id = 351
+                        province_id = 352
+                        province_id = 353
+                        province_id = 354
+                        province_id = 355
+                        province_id = 356
+                        province_id = 357
+                        province_id = 358
+                        province_id = 359
+                        province_id = 360
+                        province_id = 361
+                        province_id = 362
+                        province_id = 363
+                        province_id = 364
+                        province_id = 365
+                        province_id = 706
+                        province_id = 707
+                        province_id = 708
+                        province_id = 709
+                        province_id = 710
+                        province_id = 711
+                        province_id = 712
+                        province_id = 713
+                        province_id = 715
+                        province_id = 716
+                        province_id = 717
+                        province_id = 718
+                        province_id = 719
+                        province_id = 936
+                        province_id = 937
+                        province_id = 938
+                        province_id = 939
+                        province_id = 940
+                        province_id = 941
+                        province_id = 942
+                        province_id = 944
+                        province_id = 945
+                        province_id = 946
+                        province_id = 947
+                        province_id = 948
+                        province_id = 949
+                        province_id = 954
+                        province_id = 955
+                        province_id = 956
+                        province_id = 957
+                        province_id = 958
+                        province_id = 959
+                        province_id = 960
+                        province_id = 961
+                        province_id = 962
+                        province_id = 963
+                        province_id = 676
+                        province_id = 677
+                        province_id = 678
+                        province_id = 964
+                        province_id = 965
+                        province_id = 966
+                        province_id = 967
+                        province_id = 968
+                        province_id = 969
+                        province_id = 970
+                        province_id = 971
+                        province_id = 972
+                        province_id = 973
+                        province_id = 974
+                        province_id = 975
+                        province_id = 976
+                        province_id = 978
+                        province_id = 980
+                        province_id = 1052
+                        province_id = 1053
+                        province_id = 1054
+                        province_id = 1055
+                        province_id = 1057
+                        province_id = 1090
+                        province_id = 1091
+                        province_id = 1092
+                        province_id = 1093
+                        province_id = 1094
+                        province_id = 1095
+                        province_id = 1098
+                        province_id = 1099
+                        province_id = 1100
+                        province_id = 1101
+                        province_id = 1102
+                        province_id = 1103
+                        province_id = 1104
+                        province_id = 1105
+                        province_id = 1106
+                        province_id = 1107
+                        province_id = 981
+                        province_id = 985
+                        province_id = 986
+                        province_id = 987
+                        province_id = 990
+                        province_id = 991
+                        province_id = 1023
+                        province_id = 1024
+                        province_id = 2588
+                        province_id = 2589
+                        province_id = 2687
+                        province_id = 2688
+                        province_id = 2699
+                        province_id = 1021
+                        province_id = 1036
+                        province_id = 1037
+                        province_id = 1038
+                        province_id = 1039
+                        province_id = 1040
+                        province_id = 1041
+                        province_id = 1182
+                        province_id = 1183
+                        province_id = 2610
+                        province_id = 2611
+                        province_id = 2702
+                        province_id = 1069
+                        province_id = 1075
+                        province_id = 1076
+                        province_id = 1078
+                        province_id = 1079
+                        province_id = 1080
+                        province_id = 1081
+                        province_id = 2644
+                        province_id = 2645
+                        province_id = 2650
+                        province_id = 2651
+                        province_id = 2671
+                        province_id = 2676
+                        province_id = 2677
+                        province_id = 2695
+                        province_id = 2696
+                        province_id = 2697
+                        province_id = 1071
+                        province_id = 1072
+                        province_id = 1073
+                        province_id = 1074
+                        province_id = 2590
+                        province_id = 2616
+                        province_id = 2618
+                        province_id = 2633
+                        province_id = 2634
+                        province_id = 2637
+                        province_id = 2638
+                        province_id = 2639
+                        province_id = 2641
+                        province_id = 2642
+                        province_id = 2648
+                        province_id = 2649
+                        province_id = 2663
+                        province_id = 2668
+                        province_id = 2669
+                        province_id = 2672
+                    }
+                }
+                secede_province = BYE
+            }
+            BYE = { capital = 718 set_cosmetic_tag = rcw_local }
+            set_cosmetic_tag = rcw_red
+            define_general = { historical_id = rcw_red_commander }
+            RUT = {
+                capital = 1064
+                set_cosmetic_tag = rcw_blue
+                define_general = { historical_id = rcw_blue_commander }
+                money = 17500
+                country_event = { id = 987340 days = 1 }
+            }
+        }
+    }
+    option = {
+        name = "RCW_STATION_BLUE"
+        custom_effect_tooltip = "RCW_STATION_BLUE_TIP"
+        hidden_effect = {
+            clr_country_flag = rcw_pending
+            set_global_flag = rcw_active
+            clr_global_flag = rcw_player_red
+            capital = 1064
+            any_owned = {
+                limit = {
+                    OR = {
+                        province_id = 983
+                        province_id = 984
+                        province_id = 988
+                        province_id = 994
+                        province_id = 995
+                        province_id = 996
+                        province_id = 997
+                        province_id = 1003
+                        province_id = 1004
+                        province_id = 1005
+                        province_id = 1006
+                        province_id = 2580
+                        province_id = 2587
+                        province_id = 943
+                        province_id = 989
+                        province_id = 992
+                        province_id = 993
+                        province_id = 998
+                        province_id = 999
+                        province_id = 1000
+                        province_id = 1001
+                        province_id = 1007
+                        province_id = 1008
+                        province_id = 1009
+                        province_id = 1010
+                        province_id = 1011
+                        province_id = 1012
+                        province_id = 1013
+                        province_id = 1014
+                        province_id = 1015
+                        province_id = 1016
+                        province_id = 1022
+                        province_id = 977
+                        province_id = 1017
+                        province_id = 1018
+                        province_id = 1019
+                        province_id = 1025
+                        province_id = 1020
+                        province_id = 1026
+                        province_id = 1027
+                        province_id = 1028
+                        province_id = 1029
+                        province_id = 1030
+                        province_id = 1031
+                        province_id = 1032
+                        province_id = 1033
+                        province_id = 2689
+                        province_id = 2700
+                    }
+                }
+                secede_province = RUT
+            }
+            any_owned = {
+                limit = {
+                    OR = {
+                        province_id = 336
+                        province_id = 337
+                        province_id = 338
+                        province_id = 339
+                        province_id = 340
+                        province_id = 341
+                        province_id = 342
+                        province_id = 343
+                        province_id = 344
+                        province_id = 345
+                        province_id = 346
+                        province_id = 347
+                        province_id = 348
+                        province_id = 982
+                        province_id = 349
+                        province_id = 350
+                        province_id = 351
+                        province_id = 352
+                        province_id = 353
+                        province_id = 354
+                        province_id = 355
+                        province_id = 356
+                        province_id = 357
+                        province_id = 358
+                        province_id = 359
+                        province_id = 360
+                        province_id = 361
+                        province_id = 362
+                        province_id = 363
+                        province_id = 364
+                        province_id = 365
+                        province_id = 706
+                        province_id = 707
+                        province_id = 708
+                        province_id = 709
+                        province_id = 710
+                        province_id = 711
+                        province_id = 712
+                        province_id = 713
+                        province_id = 715
+                        province_id = 716
+                        province_id = 717
+                        province_id = 718
+                        province_id = 719
+                        province_id = 936
+                        province_id = 937
+                        province_id = 938
+                        province_id = 939
+                        province_id = 940
+                        province_id = 941
+                        province_id = 942
+                        province_id = 944
+                        province_id = 945
+                        province_id = 946
+                        province_id = 947
+                        province_id = 948
+                        province_id = 949
+                        province_id = 954
+                        province_id = 955
+                        province_id = 956
+                        province_id = 957
+                        province_id = 958
+                        province_id = 959
+                        province_id = 960
+                        province_id = 961
+                        province_id = 962
+                        province_id = 963
+                        province_id = 676
+                        province_id = 677
+                        province_id = 678
+                        province_id = 964
+                        province_id = 965
+                        province_id = 966
+                        province_id = 967
+                        province_id = 968
+                        province_id = 969
+                        province_id = 970
+                        province_id = 971
+                        province_id = 972
+                        province_id = 973
+                        province_id = 974
+                        province_id = 975
+                        province_id = 976
+                        province_id = 978
+                        province_id = 980
+                        province_id = 1052
+                        province_id = 1053
+                        province_id = 1054
+                        province_id = 1055
+                        province_id = 1057
+                        province_id = 1090
+                        province_id = 1091
+                        province_id = 1092
+                        province_id = 1093
+                        province_id = 1094
+                        province_id = 1095
+                        province_id = 1098
+                        province_id = 1099
+                        province_id = 1100
+                        province_id = 1101
+                        province_id = 1102
+                        province_id = 1103
+                        province_id = 1104
+                        province_id = 1105
+                        province_id = 1106
+                        province_id = 1107
+                        province_id = 981
+                        province_id = 985
+                        province_id = 986
+                        province_id = 987
+                        province_id = 990
+                        province_id = 991
+                        province_id = 1023
+                        province_id = 1024
+                        province_id = 2588
+                        province_id = 2589
+                        province_id = 2687
+                        province_id = 2688
+                        province_id = 2699
+                        province_id = 1021
+                        province_id = 1036
+                        province_id = 1037
+                        province_id = 1038
+                        province_id = 1039
+                        province_id = 1040
+                        province_id = 1041
+                        province_id = 1182
+                        province_id = 1183
+                        province_id = 2610
+                        province_id = 2611
+                        province_id = 2702
+                        province_id = 1069
+                        province_id = 1075
+                        province_id = 1076
+                        province_id = 1078
+                        province_id = 1079
+                        province_id = 1080
+                        province_id = 1081
+                        province_id = 2644
+                        province_id = 2645
+                        province_id = 2650
+                        province_id = 2651
+                        province_id = 2671
+                        province_id = 2676
+                        province_id = 2677
+                        province_id = 2695
+                        province_id = 2696
+                        province_id = 2697
+                        province_id = 1071
+                        province_id = 1072
+                        province_id = 1073
+                        province_id = 1074
+                        province_id = 2590
+                        province_id = 2616
+                        province_id = 2618
+                        province_id = 2633
+                        province_id = 2634
+                        province_id = 2637
+                        province_id = 2638
+                        province_id = 2639
+                        province_id = 2641
+                        province_id = 2642
+                        province_id = 2648
+                        province_id = 2649
+                        province_id = 2663
+                        province_id = 2668
+                        province_id = 2669
+                        province_id = 2672
+                    }
+                }
+                secede_province = BYE
+            }
+            BYE = { capital = 718 set_cosmetic_tag = rcw_local }
+            set_cosmetic_tag = rcw_blue
+            define_general = { historical_id = rcw_blue_commander }
+            RUT = {
+                capital = 1008
+                set_cosmetic_tag = rcw_red
+                define_general = { historical_id = rcw_red_commander }
+                money = 17500
+                country_event = { id = 987340 days = 1 }
+            }
+        }
+    }
+    option = {
+        name = "RCW_STATION_CANCEL"
+        custom_effect_tooltip = "RCW_STATION_CANCEL_TIP"
+        hidden_effect = { clr_country_flag = rcw_pending }
+    }
+}
+
+country_event = {
+    id = 987301
+    title = "RCW_RED_WIN_TITLE"
+    desc = "RCW_RED_WIN_DESC"
+    picture = "train"
+    is_triggered_only = yes
+    trigger = { tag = RUS has_global_flag = rcw_done }
+    Superevent = yes
+    SuperEventStyle = "RCWRed"
+    SuperEventpicture = "media/red.png"
+    option = { name = "RCW_RED_WIN_OK" }
+}
+
+country_event = {
+    id = 987302
+    title = "RCW_BLUE_WIN_TITLE"
+    desc = "RCW_BLUE_WIN_DESC"
+    picture = "Artillery"
+    is_triggered_only = yes
+    trigger = { tag = RUS has_global_flag = rcw_done }
+    Superevent = yes
+    SuperEventStyle = "RCWBlue"
+    SuperEventpicture = "media/blue.png"
+    option = { name = "RCW_BLUE_WIN_OK" }
+}
+
+# The Czechoslovak Legion and the railway in Siberia, 1918.
+country_event = {
+    id = 987303
+    title = "RCW_LEGION_TITLE"
+    desc = "RCW_LEGION_DESC"
+    picture = "train"
+    Superevent = yes
+    SuperEventStyle = "RCWNews"
+    SuperEventpicture = "gfx/pictures/events/train.tga"
+    is_triggered_only = yes
+    trigger = {
+        tag = RUS
+        has_global_flag = rcw_active
+        has_global_flag = rcw_25
+        NOT = { has_country_flag = rcw_story_legion }
+    }
+
+    option = {
+        name = "RCW_LEGION_A"
+        custom_effect_tooltip = "RCW_LEGION_A_TIP"
+        hidden_effect = {
+            random_owned = {
+                limit = {
+                    owner = {
+                        tag = RUS
+                        has_global_flag = rcw_active
+                        has_global_flag = rcw_25
+                        NOT = { has_country_flag = rcw_story_legion }
+                    }
+                }
+                owner = {
+                    set_country_flag = rcw_story_legion
+                    leadership = 20
+                    prestige = 3
+                }
+            }
+        }
+    }
+
+    option = {
+        name = "RCW_LEGION_B"
+        custom_effect_tooltip = "RCW_LEGION_B_TIP"
+        hidden_effect = {
+            random_owned = {
+                limit = {
+                    owner = {
+                        tag = RUS
+                        has_global_flag = rcw_active
+                        has_global_flag = rcw_25
+                        NOT = { has_country_flag = rcw_story_legion }
+                    }
+                }
+                owner = {
+                    set_country_flag = rcw_story_legion
+                    money = 4500
+                }
+            }
+        }
+    }
+}
+
+# The fighting for Tsaritsyn and the Volga supply route, 1918-1919.
+country_event = {
+    id = 987304
+    title = "RCW_FERRY_TITLE"
+    desc = "RCW_FERRY_DESC"
+    picture = "fortification"
+    Superevent = yes
+    SuperEventStyle = "RCWNews"
+    SuperEventpicture = "gfx/pictures/events/fortification.tga"
+    is_triggered_only = yes
+    trigger = {
+        tag = RUS
+        has_global_flag = rcw_active
+        has_global_flag = rcw_50
+        NOT = { has_country_flag = rcw_story_ferry }
+    }
+
+    option = {
+        name = "RCW_FERRY_A"
+        custom_effect_tooltip = "RCW_FERRY_A_TIP"
+        hidden_effect = {
+            random_owned = {
+                limit = {
+                    OR = {
+                        province_id = 343
+                        province_id = 354
+                        province_id = 706
+                        province_id = 718
+                        province_id = 958
+                        province_id = 968
+                        province_id = 978
+                        province_id = 979
+                        province_id = 1090
+                        province_id = 994
+                        province_id = 981
+                        province_id = 1008
+                        province_id = 977
+                        province_id = 1030
+                        province_id = 1039
+                        province_id = 1058
+                        province_id = 1064
+                        province_id = 1077
+                        province_id = 1075
+                        province_id = 2648
+                    }
+                    owner = {
+                        tag = RUS
+                        has_global_flag = rcw_active
+                        has_global_flag = rcw_50
+                        NOT = { has_country_flag = rcw_story_ferry }
+                    }
+                }
+                sub_unit = { type = engineer value = current unit_value = 2400 }
+                sub_unit = { type = infantry value = current unit_value = 2400 }
+                owner = {
+                    set_country_flag = rcw_story_ferry
+                }
+            }
+        }
+    }
+
+    option = {
+        name = "RCW_FERRY_B"
+        custom_effect_tooltip = "RCW_FERRY_B_TIP"
+        hidden_effect = {
+            random_owned = {
+                limit = {
+                    owner = {
+                        tag = RUS
+                        has_global_flag = rcw_active
+                        has_global_flag = rcw_50
+                        NOT = { has_country_flag = rcw_story_ferry }
+                    }
+                }
+                owner = {
+                    set_country_flag = rcw_story_ferry
+                    war_exhaustion = -5
+                    prestige = 6
+                }
+            }
+        }
+    }
+}
+
+# Famine on the Volga, 1921-1922.
+country_event = {
+    id = 987305
+    title = "RCW_SEED_TITLE"
+    desc = "RCW_SEED_DESC"
+    picture = "starving"
+    Superevent = yes
+    SuperEventStyle = "RCWNews"
+    SuperEventpicture = "gfx/pictures/events/starving.tga"
+    is_triggered_only = yes
+    trigger = {
+        tag = RUS
+        has_global_flag = rcw_active
+        has_global_flag = rcw_75
+        NOT = { has_country_flag = rcw_story_seed }
+    }
+
+    option = {
+        name = "RCW_SEED_A"
+        custom_effect_tooltip = "RCW_SEED_A_TIP"
+        hidden_effect = {
+            random_owned = {
+                limit = {
+                    owner = {
+                        tag = RUS
+                        has_global_flag = rcw_active
+                        has_global_flag = rcw_75
+                        NOT = { has_country_flag = rcw_story_seed }
+                    }
+                }
+                owner = {
+                    set_country_flag = rcw_story_seed
+                    any_pop = { militancy = -1 }
+                    war_exhaustion = -3
+                }
+            }
+        }
+    }
+
+    option = {
+        name = "RCW_SEED_B"
+        custom_effect_tooltip = "RCW_SEED_B_TIP"
+        hidden_effect = {
+            random_owned = {
+                limit = {
+                    owner = {
+                        tag = RUS
+                        has_global_flag = rcw_active
+                        has_global_flag = rcw_75
+                        NOT = { has_country_flag = rcw_story_seed }
+                    }
+                }
+                owner = {
+                    set_country_flag = rcw_story_seed
+                    money = 9000
+                    any_pop = { militancy = 0.5 }
+                }
+            }
+        }
+    }
+}

@@ -135,6 +135,11 @@ inline Source parse(string_view text){
         if(!t.comment && t.value=="{"){
             ++level;
             string key=(i>=2 && tokens[i-1].value=="=")?lower(tokens[i-2].value):"";
+            // The stock scalar move_pop consumes the next token before
+            // dispatch. Only alias a block, keeping all read offsets intact.
+            if(key=="move_pop" && !tokens[i-2].quoted && !tokens[i-2].comment &&
+               !tokens[i-1].quoted && !tokens[i-1].comment)
+                src.edits.push_back({tokens[i-2].begin,8,"v2e_move"});
             if(level==1){
                 event=key=="country_event" || key=="province_event";
                 ev={}; id=0; extended=false;

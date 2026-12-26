@@ -1,0 +1,24 @@
+spriteTypes = {
+    spriteType = { name = GFX_rcw_base  texturefile = "gfx/scripted_guis/rcw/rcw_base.png"  noOfFrames = 1 }
+    spriteType = { name = GFX_rcw_edges  texturefile = "gfx/scripted_guis/rcw/rcw_edges.png"  noOfFrames = 1 }
+    spriteType = { name = GFX_rcw_area1  texturefile = "gfx/scripted_guis/rcw/rcw_01.png"  noOfFrames = 3 }
+    spriteType = { name = GFX_rcw_area2  texturefile = "gfx/scripted_guis/rcw/rcw_02.png"  noOfFrames = 3 }
+    spriteType = { name = GFX_rcw_area3  texturefile = "gfx/scripted_guis/rcw/rcw_03.png"  noOfFrames = 3 }
+    spriteType = { name = GFX_rcw_area4  texturefile = "gfx/scripted_guis/rcw/rcw_04.png"  noOfFrames = 3 }
+    spriteType = { name = GFX_rcw_area5  texturefile = "gfx/scripted_guis/rcw/rcw_05.png"  noOfFrames = 3 }
+    spriteType = { name = GFX_rcw_area6  texturefile = "gfx/scripted_guis/rcw/rcw_06.png"  noOfFrames = 3 }
+    spriteType = { name = GFX_rcw_area7  texturefile = "gfx/scripted_guis/rcw/rcw_07.png"  noOfFrames = 3 }
+    spriteType = { name = GFX_rcw_area8  texturefile = "gfx/scripted_guis/rcw/rcw_08.png"  noOfFrames = 3 }
+    spriteType = { name = GFX_rcw_area9  texturefile = "gfx/scripted_guis/rcw/rcw_09.png"  noOfFrames = 3 }
+    spriteType = { name = GFX_rcw_area10  texturefile = "gfx/scripted_guis/rcw/rcw_10.png"  noOfFrames = 3 }
+    spriteType = { name = GFX_rcw_area11  texturefile = "gfx/scripted_guis/rcw/rcw_11.png"  noOfFrames = 3 }
+    spriteType = { name = GFX_rcw_area12  texturefile = "gfx/scripted_guis/rcw/rcw_12.png"  noOfFrames = 3 }
+    spriteType = { name = GFX_rcw_area13  texturefile = "gfx/scripted_guis/rcw/rcw_13.png"  noOfFrames = 3 }
+    spriteType = { name = GFX_rcw_area14  texturefile = "gfx/scripted_guis/rcw/rcw_14.png"  noOfFrames = 3 }
+    spriteType = { name = GFX_rcw_area15  texturefile = "gfx/scripted_guis/rcw/rcw_15.png"  noOfFrames = 3 }
+    spriteType = { name = GFX_rcw_area16  texturefile = "gfx/scripted_guis/rcw/rcw_16.png"  noOfFrames = 3 }
+    spriteType = { name = GFX_rcw_area17  texturefile = "gfx/scripted_guis/rcw/rcw_17.png"  noOfFrames = 3 }
+    spriteType = { name = GFX_rcw_area18  texturefile = "gfx/scripted_guis/rcw/rcw_18.png"  noOfFrames = 3 }
+    spriteType = { name = GFX_rcw_area19  texturefile = "gfx/scripted_guis/rcw/rcw_19.png"  noOfFrames = 3 }
+    spriteType = { name = GFX_rcw_area20  texturefile = "gfx/scripted_guis/rcw/rcw_20.png"  noOfFrames = 3 }
+}

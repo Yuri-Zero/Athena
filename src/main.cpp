@@ -1,4 +1,7 @@
 #include "v2.h"
+#include "sg_runtime.h"
+#include "sg_native.h"
+#include "flow_native.h"
 #include "leader_runtime.h"
 #include "leader_pool.h"
 #include "leader_portrait.h"
@@ -190,7 +193,39 @@ static void inspect(HANDLE& h,const wchar_t* path){
         inspectLeaderTraits(data,src);
     }
     else if(country) inspectCountryFile(file,data,src);
-    else if(txt) src=parse(data);
+    else if(txt){
+        if(decisions && data.find("political_decisions")!=string_view::npos){
+            // Let the engine compile the bindings with its own decision reader.
+            // It can reopen a file, so substitute on every open of this path.
+            static std::mutex decisionLock;
+            static fs::path host;
+            std::lock_guard lock(decisionLock);
+            if(host.empty() || !_wcsicmp(host.c_str(),file.c_str())){
+                auto definitions=sg::nativeDecisions();
+                definitions+=flow::aiDecision();
+                if(!definitions.empty()){
+                    merged.assign(data);merged+=definitions;
+                    auto replacement=tempFile(merged);
+                    if(replacement!=INVALID_HANDLE_VALUE){
+                        CloseHandle(h);h=replacement;data=merged;
+                        host=file;
+                        log("scripted_gui: native scripts attached to %ls",path);
+                    }
+                }
+            }
+        }
+        auto rewritten=flow::compile(data,path);
+        if(!rewritten.empty()){
+            auto replacement=tempFile(rewritten);
+            if(replacement!=INVALID_HANDLE_VALUE){
+                CloseHandle(h);h=replacement;
+                merged=std::move(rewritten);
+                data=merged;
+                log("flow: compiled %ls",path);
+            }else log("flow: cannot prepare script %ls",path);
+        }
+        src=parse(data);
+    }
     if(events || csv) src.normalize(data);
     std::sort(src.edits.begin(),src.edits.end(),[](auto& a,auto& b){return a.at<b.at;});
     std::lock_guard lock(filesLock);
@@ -304,7 +339,13 @@ static HANDLE WINAPI openGameFile(LPCWSTR path,DWORD access,DWORD share,LPSECURI
     if(h!=INVALID_HANDLE_VALUE) noteSaveHandle(h,path,access);
     if(h!=INVALID_HANDLE_VALUE && path && disposition==OPEN_EXISTING && (access&GENERIC_READ) && !(attrs&FILE_FLAG_OVERLAPPED)){
         try{
-            if(!replaceWatermark(h,path)) inspect(h,path);
+            auto ext=wcsrchr(path,L'.');
+            bool layout=ext && !_wcsicmp(ext,L".gui");
+            if((layout || (ext && !_wcsicmp(ext,L".gfx"))) &&
+               sg::privateFile(fs::absolute(fs::path(path)).lexically_normal())){
+                auto replacement=tempFile(layout?"guiTypes = { }\r\n":"spriteTypes = { }\r\n");
+                if(replacement!=INVALID_HANDLE_VALUE){CloseHandle(h);h=replacement;}
+            }else if(!replaceWatermark(h,path)) inspect(h,path);
         }catch(...){log("scan failed: %ls",path);}
     }
     SetLastError(err);
@@ -385,17 +426,19 @@ static bool init(){
     base=(Ptr)GetModuleHandleW(nullptr);
     if(!install()) return false;
     rememberEnabledMods();
+    sg::startup();
     watchFiles();
     installLeaderNameEffect();
     installLeaderPool();
     installLeaderPortrait();
     installHistoricalLeaders();
     installSubUnitEffect();
+    flow::install();
     installRulingParty();
     installBuildFactoryState();
     installCountryCustomization();
     installDynamicNames();
-    log("V2Extend 0.17.1 / 3.04 CN active (Athena, all features on)");
+    log("V2Extend 0.22.0 / 3.04 CN active (Athena, all features on)");
     return true;
 }
 }
@@ -407,7 +450,7 @@ static int ATHENA_CALL activate(const AthenaHostV1* host){
 }
 extern "C" const AthenaPluginV1* ATHENA_CALL AthenaPluginQuery(){
     static const AthenaPluginV1 plugin{
-        sizeof(AthenaPluginV1),ATHENA_ABI_V1,"V2Extend","0.17.1",activate
+        sizeof(AthenaPluginV1),ATHENA_ABI_V1,"V2Extend","0.22.0",activate
     };
     return &plugin;
 }

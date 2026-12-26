@@ -1,4 +1,7 @@
 #include "v2.h"
+#include "sg_runtime.h"
+#include "sg_store.h"
+#include "flow_native.h"
 #include "cosmetic_tags.h"
 #include "ruling_party.h"
 #include "leader_runtime.h"
@@ -43,6 +46,8 @@ std::map<unsigned,Applied> active;
 std::atomic<bool> colorsDirty=false;
 std::mutex pendingLock;
 SaveTransition saveTransition; // protected by pendingLock
+sg::Records pendingGui;
+flow::State pendingFlow;
 history::Roster pendingLeaders; // same token and file as the cosmetic records
 thread_local bool refreshHistoryRows=false;
 alignas(8) Ptr setVtable[16]{},dropVtable[16]{},discardVtable[16]{},triggerVtable[14]{};
@@ -550,6 +555,8 @@ static bool resetCountryAppearances(){
 void beginHistoricalScenario(){
     std::lock_guard lock(pendingLock);
     saveTransition.reset();
+    pendingGui.clear();sg::restore({});
+    pendingFlow={};flow::restore({});
     pendingLeaders.clear();
     restoreHistoricalLeaders({});
     refreshHistoryRows=resetCountryAppearances();
@@ -619,6 +626,8 @@ void loadCountryOverridesFromFile(const fs::path& path){
         {
             std::lock_guard lock(pendingLock);
             generation=saveTransition.reset();
+            pendingGui.clear();
+            pendingFlow={};
             pendingLeaders.clear();
         }
         std::ifstream in(path,std::ios::binary);
@@ -634,11 +643,15 @@ void loadCountryOverridesFromFile(const fs::path& path){
         in.close();
         auto entries=parseSaveBlock(data);
         auto leaders=history::parseRoster(data);
+        auto gui=sg::readRecords(data);
+        auto scriptState=flow::load(data);
         size_t count=entries.size();
         {
             std::lock_guard lock(pendingLock);
             if(!saveTransition.stage(generation,std::move(entries))) return;
             pendingLeaders=std::move(leaders);
+            pendingGui=std::move(gui);
+            pendingFlow=std::move(scriptState);
         }
         log("save_persistence: loaded %zu country override(s) from %ls",count,path.filename().c_str());
     }catch(...){
@@ -681,12 +694,17 @@ void saveCountryOverridesToFile(const fs::path& path){
             log("save_persistence: existing block in %ls is malformed; skipped",path.filename().c_str());
             return;
         }
+        sg::stripRecords(data);
+        auto variables=sg::save();
+        flow::strip(data);
+        variables+=flow::save();
         history::stripRoster(data);
         auto leaders=saveHistoricalLeaders();
-        if(records.empty() && leaders.empty() && length==data.size()) return;
+        if(records.empty() && leaders.empty() && variables.empty() && length==data.size()) return;
         if(!data.empty() && data.back()!='\n') data+="\r\n";
         data+=buildSaveBlock(records);
         data+=leaders;
+        data+=variables;
         fs::path temp=path;
         temp+=L".athena.tmp";
         {
@@ -721,6 +739,8 @@ static void applyPendingCountryOverrides(Ptr world){
     // Keep the restore and a subsequent scenario reset mutually exclusive.
     std::lock_guard lock(pendingLock);
     auto entries=saveTransition.take();
+    sg::restore(std::move(pendingGui));pendingGui.clear();
+    flow::restore(std::move(pendingFlow));pendingFlow={};
     restoreHistoricalLeaders(std::move(pendingLeaders));
     pendingLeaders.clear();
     // Loading an unmodified save in the same process must clear old state too.

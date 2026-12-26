@@ -1,6 +1,7 @@
 #include "v2.h"
 #include "ruling_party.h"
 #include "leader_runtime.h"
+#include "flow_native.h"
 #include <cstdint>
 #include <cstring>
 #include <string>
@@ -223,6 +224,7 @@ void* __cdecl createRulingEffect(void* parent, void* node) {
 void* __cdecl effectFactoryDispatch(void* parent, void* node) {
     try {
         if (isRulingPartyName(node)) return createRulingEffect(parent, node);
+        if (auto object=flow::effect(parent,node)) return object;
         if (auto object=createLeaderEffect(parent,node)) return object;
         if (g_country_effect_creator) {
             using CreatorFn = void* (__cdecl*)(void*, void*);
@@ -284,7 +286,7 @@ __declspec(naked) void rulingTriggerFactoryTrampoline() {
 }
 
 static bool __cdecl extensionTrigger(void* parent,void* node){
-    return createCosmeticTrigger(parent,node) || createLeaderTrigger(parent,node);
+    return flow::trigger(parent,node) || createCosmeticTrigger(parent,node) || createLeaderTrigger(parent,node);
 }
 
 __declspec(naked) void* rulingTriggerFactoryHook() {

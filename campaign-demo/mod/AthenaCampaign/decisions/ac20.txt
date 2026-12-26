@@ -1,0 +1,26 @@
+political_decisions = {
+    ac20_corps = {
+        potential = { ai = no NOT = { has_country_flag = ac20_raised } }
+        allow = { war = no }
+        effect = {
+            create_army = {
+                name = "Volunteer Corps"
+                province = capital
+                strength = 3000
+                units = { infantry = 5 artillery = 4 hussar = 1 }
+            }
+            set_country_flag = ac20_raised
+        }
+        ai_will_do = { factor = 0 }
+    }
+    ac20_oms = {
+        potential = {
+            tag = RUS ai = no
+            NOT = { exists = RUT }
+            NOT = { has_global_flag = ac20_split }
+        }
+        allow = { war = no owns = 1064 owns = 1063 }
+        effect = { country_event = { id = 982450 } }
+        ai_will_do = { factor = 0 }
+    }
+}

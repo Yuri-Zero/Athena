@@ -1,4 +1,6 @@
 #include "leader_runtime.h"
+#include "campaign_native.h"
+#include "flow_native.h"
 #include "leader_native.h"
 #include "leader_pool.h"
 #include "leader_portrait.h"
@@ -80,6 +82,8 @@ struct Command {
     const Action* action;
     Fields fields;
     string error;
+    string group;
+    bool grouped=false;
 };
 // Descriptors have stable indices. Both native carrier types own a string,
 // so use that storage for the index without relying on spare object bytes.
@@ -116,26 +120,41 @@ void* __fastcall readField(void* self,void*,void* node,unsigned){
     if(!reading || !node) return self;
     auto p=(Ptr)node;
     auto key=lower(nodeString(p+0x24));
+    auto op=reading->action->op;
     if(at(p+0x228)==3){
-        reading->error="unexpected nested block "+key;
+        bool accepted=campaign::handles(op) && !reading->grouped &&
+            key==(op==Op::CreateArmy?"units":"limit");
+        if(!accepted) reading->error="unexpected nested block "+key;
+        reading->grouped=true;
+        auto before=reading->fields.size();
+        reading->group=key;
         block((Ptr)self,p);
-    }else if(!reading->fields.emplace(key,nodeString(p+0x22C)).second){
-        reading->error="duplicate field "+key;
+        reading->group.clear();
+        if(before==reading->fields.size()) reading->error="empty "+key;
+    }else{
+        if(campaign::handles(op)) key=campaign::field(op,reading->group,std::move(key));
+        if(reading->group=="limit" && key!="province" && key!="leader_id" && key!="leader_loyalty" &&
+           key!="type" && key!="culture" && key!="religion") reading->error="invalid filter "+key;
+        if(!reading->fields.emplace(key,nodeString(p+0x22C)).second)
+            reading->error="duplicate field "+key;
     }
     return self;
 }
 void configure(Ptr object,Ptr node,const Action* a,bool trigger){
     at(object)=reinterpret_cast<Ptr>(trigger?&triggers[1]:&effects[1]);
     auto index=commands.size();
-    auto& c=commands.emplace_back(Command{a,{},{}});
+    auto& c=commands.emplace_back(Command{a,{},{},{}});
     if(at(node+0x228)==3){
         auto previous=reading;
         reading=&c;
         block(object,node);
         reading=previous;
     }else c.fields.emplace(a->op==Op::Named?"name":"id",nodeString(node+0x22C));
-    if(c.error.empty()) validate(*a,c.fields,c.error);
-    if(!c.error.empty()) log("historical_leader: %s ignored: %s",a->name,c.error.c_str());
+    if(c.error.empty()){
+        if(campaign::handles(a->op)) campaign::validate(a->op,c.fields,c.error);
+        else validate(*a,c.fields,c.error);
+    }
+    if(!c.error.empty()) log("script: %s ignored: %s",a->name,c.error.c_str());
     assign(object+(trigger?0x1C:0x20),std::to_string(index));
 }
 Leader* byNative(Ptr p){
@@ -197,15 +216,36 @@ bool perform(Ptr country,const Command& c,string& error){
         }
     }
     if(record) *record=std::move(next);
-    else if(!next.dead && (next.death || next.rebelled || next.defected)) remember(std::move(next));
+    else if(!next.dead && (next.death || next.rebelled || next.defected || !next.loyalty.empty())) remember(std::move(next));
     return true;
 }
-void __fastcall execute(void* self,void*,void* context,void*){
+void __fastcall execute(void* self,void*,void* context,void* param){
     try{
         auto c=command(self,false);
         if(!c) return;
         string error;
         auto country=scope(context);
+        if(campaign::handles(c->action->op)){
+            auto op=c->action->op;
+            auto fields=c->fields;
+            for(auto& [key,v]:fields){
+                if(key=="name" || !campaign::dynamic(v)) continue;
+                try{v=flow::argument((Ptr)context,v);}
+                catch(const std::exception& ex){
+                    log("campaign: %s skipped: %s",c->action->name,ex.what());
+                    return;
+                }
+            }
+            if(!campaign::validate(op,fields,error,false)){
+                log("campaign: %s skipped: %s",c->action->name,error.c_str());
+                return;
+            }
+            auto target=op==Op::TransferArmy?countryByTag(get(fields,"target")):0;
+            std::lock_guard lock(rosterLock);
+            if(!campaign::execute(op,fields,country,target,(Ptr)context,(Ptr)param,roster,error))
+                log("campaign: %s skipped: %s",c->action->name,error.c_str());
+            return;
+        }
         auto ok=perform(country,*c,error);
         auto subject=get(c->fields,"id",get(c->fields,"name",get(c->fields,"leader_id")));
         log("historical_leader: %s %s %s %s",tag(country).c_str(),c->action->name,
@@ -229,6 +269,26 @@ bool __fastcall check(void* self,void*,void* context){
 }
 string description(const Command& c){
     auto& f=c.fields;
+    if(campaign::handles(c.action->op)){
+        string text=gbk(c.action->label)+" "+get(f,"target",get(f,"name"));
+        for(auto& [key,value]:f){
+            if(key=="target" || key=="name") continue;
+            if(key.starts_with("units.")) text+="  "+key.substr(6)+" x"+value;
+            else if(key=="percentage" && !campaign::dynamic(value)){
+                auto rate=prestigeValue(value);
+                text+="  "+std::to_string(rate/10);
+                if(rate%10) text+="."+std::to_string(rate%10);
+                text+="%";
+            }
+            else{
+                static const Fields labels{{"province","省份"},{"amount","人数"},{"strength","每团人数"},
+                    {"leader","将领"},{"leader_id","将领"},{"leader_loyalty","效忠"},{"type","职业"},
+                    {"culture","文化"},{"religion","宗教"}};
+                text+="  "+gbk(get(labels,key,key))+" "+(value=="capital"?gbk("首都"):value);
+            }
+        }
+        return text+"\n";
+    }
     auto id=get(f,"id");
     auto name=get(f,"name",id);
     std::lock_guard lock(rosterLock);
@@ -242,7 +302,7 @@ string description(const Command& c){
         {"age","年龄"},{"max_age","最高年龄"},
         {"target","目的国"},{"country","所属国"},{"death_date","死亡日期"},{"portrait","肖像"},
         {"personality","性格"},{"background","背景"},{"prestige","威望"},{"type","军种"},
-        {"rebelled","曾叛变"},{"defected","曾投奔外国"}
+        {"rebelled","曾叛变"},{"defected","曾投奔外国"},{"loyalty","效忠"}
     };
     for(auto& [key,label]:labels) if(f.contains(key)){
         auto v=f.at(key);
@@ -267,7 +327,7 @@ void* __fastcall describe(void* self,void*,void* out,void* context,void* a,void*
     auto result=reinterpret_cast<Fn>(addr(0x88FC70))(self,out,context,a,b,c,d,e,f,g,h);
     try{
         auto spec=command(self,false);
-        assign((Ptr)out,spec?description(*spec):gbk("无效的将领指令\n"));
+        assign((Ptr)out,spec?description(*spec):gbk("无效的脚本指令\n"));
     }catch(...){}
     return result;
 }
@@ -328,8 +388,11 @@ void onLeaderRemoved(Ptr country,unsigned nativeId) noexcept{
 }
 void* createLeaderEffect(void* parent,void* node){
     if(!parent || !node) return nullptr;
-    auto a=history::action(lower(nodeString((Ptr)node+0x24)),false);
+    auto key=lower(nodeString((Ptr)node+0x24));
+    auto a=history::action(key=="v2e_move"?"move_pop":key,false);
     if(!a) return nullptr;
+    // Preserve the game's scalar move_pop = <province> and unrelated stock syntax.
+    if(campaign::handles(a->op) && at((Ptr)node+0x228)!=3) return nullptr;
     auto obj=callOriginalEffectFactory(parent,node,0x9DF);
     if(obj && at((Ptr)obj)==addr(effectTable)) configure((Ptr)obj,(Ptr)node,a,false);
     return obj;
@@ -374,6 +437,7 @@ string historicalLeaderTooltip(Ptr p){
         line(gbk("出生日期 ")+formatDate(l->birth));
     }
     if(l->death) line(gbk("指定死亡日期 ")+formatDate(l->death));
+    if(!l->loyalty.empty()) line(gbk("效忠 ")+l->loyalty);
     if(l->rebelled) line(gbk("曾叛变"));
     if(l->defected) line(gbk("曾投奔外国"));
     return text;

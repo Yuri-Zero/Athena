@@ -1,0 +1,3744 @@
+# Daily AI-only fallback for changes in actual occupation between GUI orders.
+# A district counts for the country controlling its hub, irrespective of ownership.
+# Hubs: 343 354 706 718 958 968 978 979 1090 994 981 1008 977 1030 1039 1058 1064 1077 1075 2648
+# A count of at least k is an OR over feasible splits i and k-i between two halves.
+# The same global locks are used by the immediate GUI resolution.
+country_event = {
+	id = 987340
+	title = "RCW_WATCH_TITLE"
+	desc = "RCW_WATCH_DESC"
+	is_triggered_only = yes
+	trigger = { tag = RUT ai = yes has_global_flag = rcw_active }
+	option = {
+		name = "RCW_WATCH_OK"
+		ai_chance = { factor = 100 }
+
+		# 25% (5 hubs) - RUS
+		random_owned = {
+			limit = {
+				is_capital = yes
+				has_global_flag = rcw_active
+				owner = { tag = RUT ai = yes }
+				NOT = { has_global_flag = rcw_25 }
+				RUS = {
+					OR = {
+						AND = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+						AND = {
+							OR = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+							OR = {
+								AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+								AND = {
+									controls = 1058
+									controls = 1064
+									OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+								}
+							}
+						}
+						AND = {
+							OR = {
+								AND = { controls = 1030 controls = 1039 }
+								AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+								AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+								AND = { controls = 981 controls = 1008 }
+							}
+							OR = {
+								AND = { controls = 1077 controls = 1075 controls = 2648 }
+								AND = {
+									OR = { controls = 1058 controls = 1064 }
+									OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+								}
+								AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+							}
+						}
+						AND = {
+							OR = {
+								AND = { controls = 977 controls = 1030 controls = 1039 }
+								AND = {
+									OR = { controls = 981 controls = 1008 }
+									OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+								}
+								AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+							}
+							OR = {
+								AND = { controls = 1075 controls = 2648 }
+								AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+								AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+								AND = { controls = 1058 controls = 1064 }
+							}
+						}
+						AND = {
+							OR = {
+								AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+								AND = {
+									controls = 981
+									controls = 1008
+									OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+								}
+							}
+							OR = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+						}
+						AND = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+						AND = {
+							OR = {
+								controls = 343
+								controls = 354
+								controls = 706
+								controls = 718
+								controls = 958
+								controls = 968
+								controls = 978
+								controls = 979
+								controls = 1090
+								controls = 994
+							}
+							OR = {
+								AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+								AND = {
+									controls = 1058
+									controls = 1064
+									OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+								}
+								AND = {
+									OR = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+									OR = {
+										AND = { controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											OR = { controls = 1058 controls = 1064 }
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+										AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 1030 controls = 1039 }
+										AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+										AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+										AND = { controls = 981 controls = 1008 }
+									}
+									OR = {
+										AND = { controls = 1075 controls = 2648 }
+										AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+										AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+										AND = { controls = 1058 controls = 1064 }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											OR = { controls = 981 controls = 1008 }
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+										AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+									}
+									OR = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+								}
+								AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+								AND = {
+									controls = 981
+									controls = 1008
+									OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+								}
+							}
+						}
+						AND = {
+							OR = {
+								AND = { controls = 1090 controls = 994 }
+								AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+								AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+								AND = { controls = 968 controls = 978 }
+								AND = {
+									OR = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+									OR = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+								}
+								AND = { controls = 718 controls = 958 }
+								AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+								AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+								AND = { controls = 343 controls = 354 }
+							}
+							OR = {
+								AND = { controls = 1077 controls = 1075 controls = 2648 }
+								AND = {
+									OR = { controls = 1058 controls = 1064 }
+									OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+								}
+								AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+								AND = {
+									OR = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+									OR = {
+										AND = { controls = 1075 controls = 2648 }
+										AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+										AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+										AND = { controls = 1058 controls = 1064 }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 1030 controls = 1039 }
+										AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+										AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+										AND = { controls = 981 controls = 1008 }
+									}
+									OR = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+								}
+								AND = { controls = 977 controls = 1030 controls = 1039 }
+								AND = {
+									OR = { controls = 981 controls = 1008 }
+									OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+								}
+								AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+							}
+						}
+						AND = {
+							OR = {
+								AND = { controls = 979 controls = 1090 controls = 994 }
+								AND = {
+									OR = { controls = 968 controls = 978 }
+									OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+								}
+								AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+								AND = {
+									OR = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+									OR = {
+										AND = { controls = 1090 controls = 994 }
+										AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+										AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+										AND = { controls = 968 controls = 978 }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 718 controls = 958 }
+										AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+										AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+										AND = { controls = 343 controls = 354 }
+									}
+									OR = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+								}
+								AND = { controls = 706 controls = 718 controls = 958 }
+								AND = {
+									OR = { controls = 343 controls = 354 }
+									OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+								}
+								AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+							}
+							OR = {
+								AND = { controls = 1075 controls = 2648 }
+								AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+								AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+								AND = { controls = 1058 controls = 1064 }
+								AND = {
+									OR = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+									OR = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+								}
+								AND = { controls = 1030 controls = 1039 }
+								AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+								AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+								AND = { controls = 981 controls = 1008 }
+							}
+						}
+						AND = {
+							OR = {
+								AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+								AND = {
+									controls = 968
+									controls = 978
+									OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+								}
+								AND = {
+									OR = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+									OR = {
+										AND = { controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											OR = { controls = 968 controls = 978 }
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+										AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 718 controls = 958 }
+										AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+										AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+										AND = { controls = 343 controls = 354 }
+									}
+									OR = {
+										AND = { controls = 1090 controls = 994 }
+										AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+										AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+										AND = { controls = 968 controls = 978 }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 706 controls = 718 controls = 958 }
+										AND = {
+											OR = { controls = 343 controls = 354 }
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+										AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+									}
+									OR = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+								}
+								AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+								AND = {
+									controls = 343
+									controls = 354
+									OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+								}
+							}
+							OR = {
+								controls = 981
+								controls = 1008
+								controls = 977
+								controls = 1030
+								controls = 1039
+								controls = 1058
+								controls = 1064
+								controls = 1077
+								controls = 1075
+								controls = 2648
+							}
+						}
+						AND = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+						AND = {
+							OR = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+							OR = {
+								AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+								AND = {
+									controls = 968
+									controls = 978
+									OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+								}
+							}
+						}
+						AND = {
+							OR = {
+								AND = { controls = 718 controls = 958 }
+								AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+								AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+								AND = { controls = 343 controls = 354 }
+							}
+							OR = {
+								AND = { controls = 979 controls = 1090 controls = 994 }
+								AND = {
+									OR = { controls = 968 controls = 978 }
+									OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+								}
+								AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+							}
+						}
+						AND = {
+							OR = {
+								AND = { controls = 706 controls = 718 controls = 958 }
+								AND = {
+									OR = { controls = 343 controls = 354 }
+									OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+								}
+								AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+							}
+							OR = {
+								AND = { controls = 1090 controls = 994 }
+								AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+								AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+								AND = { controls = 968 controls = 978 }
+							}
+						}
+						AND = {
+							OR = {
+								AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+								AND = {
+									controls = 343
+									controls = 354
+									OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+								}
+							}
+							OR = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+						}
+						AND = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+					}
+				}
+			}
+			set_global_flag = rcw_25
+			RUS = {
+				set_country_flag = rcw_got25
+				money = 25000
+				add_country_modifier = { name = economic_boom duration = 1095 }
+			}
+			RUS = { country_event = { id = 987303 days = 1 } }
+		}
+
+		# 25% (5 hubs) - RUT
+		random_owned = {
+			limit = {
+				is_capital = yes
+				has_global_flag = rcw_active
+				owner = { tag = RUT ai = yes }
+				NOT = { has_global_flag = rcw_25 }
+				RUT = {
+					OR = {
+						AND = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+						AND = {
+							OR = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+							OR = {
+								AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+								AND = {
+									controls = 1058
+									controls = 1064
+									OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+								}
+							}
+						}
+						AND = {
+							OR = {
+								AND = { controls = 1030 controls = 1039 }
+								AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+								AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+								AND = { controls = 981 controls = 1008 }
+							}
+							OR = {
+								AND = { controls = 1077 controls = 1075 controls = 2648 }
+								AND = {
+									OR = { controls = 1058 controls = 1064 }
+									OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+								}
+								AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+							}
+						}
+						AND = {
+							OR = {
+								AND = { controls = 977 controls = 1030 controls = 1039 }
+								AND = {
+									OR = { controls = 981 controls = 1008 }
+									OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+								}
+								AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+							}
+							OR = {
+								AND = { controls = 1075 controls = 2648 }
+								AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+								AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+								AND = { controls = 1058 controls = 1064 }
+							}
+						}
+						AND = {
+							OR = {
+								AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+								AND = {
+									controls = 981
+									controls = 1008
+									OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+								}
+							}
+							OR = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+						}
+						AND = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+						AND = {
+							OR = {
+								controls = 343
+								controls = 354
+								controls = 706
+								controls = 718
+								controls = 958
+								controls = 968
+								controls = 978
+								controls = 979
+								controls = 1090
+								controls = 994
+							}
+							OR = {
+								AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+								AND = {
+									controls = 1058
+									controls = 1064
+									OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+								}
+								AND = {
+									OR = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+									OR = {
+										AND = { controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											OR = { controls = 1058 controls = 1064 }
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+										AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 1030 controls = 1039 }
+										AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+										AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+										AND = { controls = 981 controls = 1008 }
+									}
+									OR = {
+										AND = { controls = 1075 controls = 2648 }
+										AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+										AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+										AND = { controls = 1058 controls = 1064 }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											OR = { controls = 981 controls = 1008 }
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+										AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+									}
+									OR = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+								}
+								AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+								AND = {
+									controls = 981
+									controls = 1008
+									OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+								}
+							}
+						}
+						AND = {
+							OR = {
+								AND = { controls = 1090 controls = 994 }
+								AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+								AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+								AND = { controls = 968 controls = 978 }
+								AND = {
+									OR = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+									OR = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+								}
+								AND = { controls = 718 controls = 958 }
+								AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+								AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+								AND = { controls = 343 controls = 354 }
+							}
+							OR = {
+								AND = { controls = 1077 controls = 1075 controls = 2648 }
+								AND = {
+									OR = { controls = 1058 controls = 1064 }
+									OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+								}
+								AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+								AND = {
+									OR = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+									OR = {
+										AND = { controls = 1075 controls = 2648 }
+										AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+										AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+										AND = { controls = 1058 controls = 1064 }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 1030 controls = 1039 }
+										AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+										AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+										AND = { controls = 981 controls = 1008 }
+									}
+									OR = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+								}
+								AND = { controls = 977 controls = 1030 controls = 1039 }
+								AND = {
+									OR = { controls = 981 controls = 1008 }
+									OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+								}
+								AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+							}
+						}
+						AND = {
+							OR = {
+								AND = { controls = 979 controls = 1090 controls = 994 }
+								AND = {
+									OR = { controls = 968 controls = 978 }
+									OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+								}
+								AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+								AND = {
+									OR = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+									OR = {
+										AND = { controls = 1090 controls = 994 }
+										AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+										AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+										AND = { controls = 968 controls = 978 }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 718 controls = 958 }
+										AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+										AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+										AND = { controls = 343 controls = 354 }
+									}
+									OR = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+								}
+								AND = { controls = 706 controls = 718 controls = 958 }
+								AND = {
+									OR = { controls = 343 controls = 354 }
+									OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+								}
+								AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+							}
+							OR = {
+								AND = { controls = 1075 controls = 2648 }
+								AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+								AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+								AND = { controls = 1058 controls = 1064 }
+								AND = {
+									OR = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+									OR = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+								}
+								AND = { controls = 1030 controls = 1039 }
+								AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+								AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+								AND = { controls = 981 controls = 1008 }
+							}
+						}
+						AND = {
+							OR = {
+								AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+								AND = {
+									controls = 968
+									controls = 978
+									OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+								}
+								AND = {
+									OR = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+									OR = {
+										AND = { controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											OR = { controls = 968 controls = 978 }
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+										AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 718 controls = 958 }
+										AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+										AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+										AND = { controls = 343 controls = 354 }
+									}
+									OR = {
+										AND = { controls = 1090 controls = 994 }
+										AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+										AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+										AND = { controls = 968 controls = 978 }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 706 controls = 718 controls = 958 }
+										AND = {
+											OR = { controls = 343 controls = 354 }
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+										AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+									}
+									OR = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+								}
+								AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+								AND = {
+									controls = 343
+									controls = 354
+									OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+								}
+							}
+							OR = {
+								controls = 981
+								controls = 1008
+								controls = 977
+								controls = 1030
+								controls = 1039
+								controls = 1058
+								controls = 1064
+								controls = 1077
+								controls = 1075
+								controls = 2648
+							}
+						}
+						AND = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+						AND = {
+							OR = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+							OR = {
+								AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+								AND = {
+									controls = 968
+									controls = 978
+									OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+								}
+							}
+						}
+						AND = {
+							OR = {
+								AND = { controls = 718 controls = 958 }
+								AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+								AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+								AND = { controls = 343 controls = 354 }
+							}
+							OR = {
+								AND = { controls = 979 controls = 1090 controls = 994 }
+								AND = {
+									OR = { controls = 968 controls = 978 }
+									OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+								}
+								AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+							}
+						}
+						AND = {
+							OR = {
+								AND = { controls = 706 controls = 718 controls = 958 }
+								AND = {
+									OR = { controls = 343 controls = 354 }
+									OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+								}
+								AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+							}
+							OR = {
+								AND = { controls = 1090 controls = 994 }
+								AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+								AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+								AND = { controls = 968 controls = 978 }
+							}
+						}
+						AND = {
+							OR = {
+								AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+								AND = {
+									controls = 343
+									controls = 354
+									OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+								}
+							}
+							OR = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+						}
+						AND = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+					}
+				}
+			}
+			set_global_flag = rcw_25
+			RUT = {
+				set_country_flag = rcw_got25
+				money = 25000
+				add_country_modifier = { name = economic_boom duration = 1095 }
+			}
+			RUS = { country_event = { id = 987303 days = 1 } }
+		}
+
+		# 50% (10 hubs) - RUS
+		random_owned = {
+			limit = {
+				is_capital = yes
+				has_global_flag = rcw_active
+				owner = { tag = RUT ai = yes }
+				NOT = { has_global_flag = rcw_50 }
+				RUS = {
+					OR = {
+						AND = {
+							controls = 981
+							controls = 1008
+							controls = 977
+							controls = 1030
+							controls = 1039
+							controls = 1058
+							controls = 1064
+							controls = 1077
+							controls = 1075
+							controls = 2648
+						}
+						AND = {
+							OR = {
+								controls = 343
+								controls = 354
+								controls = 706
+								controls = 718
+								controls = 958
+								controls = 968
+								controls = 978
+								controls = 979
+								controls = 1090
+								controls = 994
+							}
+							OR = {
+								AND = {
+									OR = {
+										AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											controls = 981
+											controls = 1008
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+									}
+									controls = 1058
+									controls = 1064
+									controls = 1077
+									controls = 1075
+									controls = 2648
+								}
+								AND = {
+									controls = 981
+									controls = 1008
+									controls = 977
+									controls = 1030
+									controls = 1039
+									OR = {
+										AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											controls = 1058
+											controls = 1064
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+									}
+								}
+							}
+						}
+						AND = {
+							OR = {
+								AND = { controls = 1090 controls = 994 }
+								AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+								AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+								AND = { controls = 968 controls = 978 }
+								AND = {
+									OR = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+									OR = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+								}
+								AND = { controls = 718 controls = 958 }
+								AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+								AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+								AND = { controls = 343 controls = 354 }
+							}
+							OR = {
+								AND = {
+									OR = {
+										AND = { controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											OR = { controls = 981 controls = 1008 }
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+										AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+									}
+									controls = 1058
+									controls = 1064
+									controls = 1077
+									controls = 1075
+									controls = 2648
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											controls = 981
+											controls = 1008
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+									}
+									OR = {
+										AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											controls = 1058
+											controls = 1064
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+									}
+								}
+								AND = {
+									controls = 981
+									controls = 1008
+									controls = 977
+									controls = 1030
+									controls = 1039
+									OR = {
+										AND = { controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											OR = { controls = 1058 controls = 1064 }
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+										AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+									}
+								}
+							}
+						}
+						AND = {
+							OR = {
+								AND = { controls = 979 controls = 1090 controls = 994 }
+								AND = {
+									OR = { controls = 968 controls = 978 }
+									OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+								}
+								AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+								AND = {
+									OR = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+									OR = {
+										AND = { controls = 1090 controls = 994 }
+										AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+										AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+										AND = { controls = 968 controls = 978 }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 718 controls = 958 }
+										AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+										AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+										AND = { controls = 343 controls = 354 }
+									}
+									OR = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+								}
+								AND = { controls = 706 controls = 718 controls = 958 }
+								AND = {
+									OR = { controls = 343 controls = 354 }
+									OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+								}
+								AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+							}
+							OR = {
+								AND = {
+									OR = {
+										AND = { controls = 1030 controls = 1039 }
+										AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+										AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+										AND = { controls = 981 controls = 1008 }
+									}
+									controls = 1058
+									controls = 1064
+									controls = 1077
+									controls = 1075
+									controls = 2648
+								}
+								AND = {
+									OR = {
+										AND = { controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											OR = { controls = 981 controls = 1008 }
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+										AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+									}
+									OR = {
+										AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											controls = 1058
+											controls = 1064
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+									}
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											controls = 981
+											controls = 1008
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+									}
+									OR = {
+										AND = { controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											OR = { controls = 1058 controls = 1064 }
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+										AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+									}
+								}
+								AND = {
+									controls = 981
+									controls = 1008
+									controls = 977
+									controls = 1030
+									controls = 1039
+									OR = {
+										AND = { controls = 1075 controls = 2648 }
+										AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+										AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+										AND = { controls = 1058 controls = 1064 }
+									}
+								}
+							}
+						}
+						AND = {
+							OR = {
+								AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+								AND = {
+									controls = 968
+									controls = 978
+									OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+								}
+								AND = {
+									OR = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+									OR = {
+										AND = { controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											OR = { controls = 968 controls = 978 }
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+										AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 718 controls = 958 }
+										AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+										AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+										AND = { controls = 343 controls = 354 }
+									}
+									OR = {
+										AND = { controls = 1090 controls = 994 }
+										AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+										AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+										AND = { controls = 968 controls = 978 }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 706 controls = 718 controls = 958 }
+										AND = {
+											OR = { controls = 343 controls = 354 }
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+										AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+									}
+									OR = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+								}
+								AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+								AND = {
+									controls = 343
+									controls = 354
+									OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+								}
+							}
+							OR = {
+								AND = {
+									OR = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+									controls = 1058
+									controls = 1064
+									controls = 1077
+									controls = 1075
+									controls = 2648
+								}
+								AND = {
+									OR = {
+										AND = { controls = 1030 controls = 1039 }
+										AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+										AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+										AND = { controls = 981 controls = 1008 }
+									}
+									OR = {
+										AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											controls = 1058
+											controls = 1064
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											OR = { controls = 981 controls = 1008 }
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+										AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+									}
+									OR = {
+										AND = { controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											OR = { controls = 1058 controls = 1064 }
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+										AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											controls = 981
+											controls = 1008
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+									}
+									OR = {
+										AND = { controls = 1075 controls = 2648 }
+										AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+										AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+										AND = { controls = 1058 controls = 1064 }
+									}
+								}
+								AND = {
+									controls = 981
+									controls = 1008
+									controls = 977
+									controls = 1030
+									controls = 1039
+									OR = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+								}
+							}
+						}
+						AND = {
+							OR = {
+								AND = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+								AND = {
+									OR = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+									OR = {
+										AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											controls = 968
+											controls = 978
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 718 controls = 958 }
+										AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+										AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+										AND = { controls = 343 controls = 354 }
+									}
+									OR = {
+										AND = { controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											OR = { controls = 968 controls = 978 }
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+										AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 706 controls = 718 controls = 958 }
+										AND = {
+											OR = { controls = 343 controls = 354 }
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+										AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+									}
+									OR = {
+										AND = { controls = 1090 controls = 994 }
+										AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+										AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+										AND = { controls = 968 controls = 978 }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+										AND = {
+											controls = 343
+											controls = 354
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+									}
+									OR = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+								}
+								AND = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+							}
+							OR = {
+								AND = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+								AND = {
+									OR = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+									OR = {
+										AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											controls = 1058
+											controls = 1064
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 1030 controls = 1039 }
+										AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+										AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+										AND = { controls = 981 controls = 1008 }
+									}
+									OR = {
+										AND = { controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											OR = { controls = 1058 controls = 1064 }
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+										AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											OR = { controls = 981 controls = 1008 }
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+										AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+									}
+									OR = {
+										AND = { controls = 1075 controls = 2648 }
+										AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+										AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+										AND = { controls = 1058 controls = 1064 }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											controls = 981
+											controls = 1008
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+									}
+									OR = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+								}
+								AND = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+							}
+						}
+						AND = {
+							OR = {
+								AND = {
+									OR = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+									controls = 968
+									controls = 978
+									controls = 979
+									controls = 1090
+									controls = 994
+								}
+								AND = {
+									OR = {
+										AND = { controls = 718 controls = 958 }
+										AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+										AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+										AND = { controls = 343 controls = 354 }
+									}
+									OR = {
+										AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											controls = 968
+											controls = 978
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 706 controls = 718 controls = 958 }
+										AND = {
+											OR = { controls = 343 controls = 354 }
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+										AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+									}
+									OR = {
+										AND = { controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											OR = { controls = 968 controls = 978 }
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+										AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+										AND = {
+											controls = 343
+											controls = 354
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+									}
+									OR = {
+										AND = { controls = 1090 controls = 994 }
+										AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+										AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+										AND = { controls = 968 controls = 978 }
+									}
+								}
+								AND = {
+									controls = 343
+									controls = 354
+									controls = 706
+									controls = 718
+									controls = 958
+									OR = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+								}
+							}
+							OR = {
+								AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+								AND = {
+									controls = 1058
+									controls = 1064
+									OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+								}
+								AND = {
+									OR = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+									OR = {
+										AND = { controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											OR = { controls = 1058 controls = 1064 }
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+										AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 1030 controls = 1039 }
+										AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+										AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+										AND = { controls = 981 controls = 1008 }
+									}
+									OR = {
+										AND = { controls = 1075 controls = 2648 }
+										AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+										AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+										AND = { controls = 1058 controls = 1064 }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											OR = { controls = 981 controls = 1008 }
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+										AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+									}
+									OR = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+								}
+								AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+								AND = {
+									controls = 981
+									controls = 1008
+									OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+								}
+							}
+						}
+						AND = {
+							OR = {
+								AND = {
+									OR = {
+										AND = { controls = 718 controls = 958 }
+										AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+										AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+										AND = { controls = 343 controls = 354 }
+									}
+									controls = 968
+									controls = 978
+									controls = 979
+									controls = 1090
+									controls = 994
+								}
+								AND = {
+									OR = {
+										AND = { controls = 706 controls = 718 controls = 958 }
+										AND = {
+											OR = { controls = 343 controls = 354 }
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+										AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+									}
+									OR = {
+										AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											controls = 968
+											controls = 978
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+									}
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+										AND = {
+											controls = 343
+											controls = 354
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+									}
+									OR = {
+										AND = { controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											OR = { controls = 968 controls = 978 }
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+										AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+									}
+								}
+								AND = {
+									controls = 343
+									controls = 354
+									controls = 706
+									controls = 718
+									controls = 958
+									OR = {
+										AND = { controls = 1090 controls = 994 }
+										AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+										AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+										AND = { controls = 968 controls = 978 }
+									}
+								}
+							}
+							OR = {
+								AND = { controls = 1077 controls = 1075 controls = 2648 }
+								AND = {
+									OR = { controls = 1058 controls = 1064 }
+									OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+								}
+								AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+								AND = {
+									OR = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+									OR = {
+										AND = { controls = 1075 controls = 2648 }
+										AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+										AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+										AND = { controls = 1058 controls = 1064 }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 1030 controls = 1039 }
+										AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+										AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+										AND = { controls = 981 controls = 1008 }
+									}
+									OR = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+								}
+								AND = { controls = 977 controls = 1030 controls = 1039 }
+								AND = {
+									OR = { controls = 981 controls = 1008 }
+									OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+								}
+								AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+							}
+						}
+						AND = {
+							OR = {
+								AND = {
+									OR = {
+										AND = { controls = 706 controls = 718 controls = 958 }
+										AND = {
+											OR = { controls = 343 controls = 354 }
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+										AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+									}
+									controls = 968
+									controls = 978
+									controls = 979
+									controls = 1090
+									controls = 994
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+										AND = {
+											controls = 343
+											controls = 354
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+									}
+									OR = {
+										AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											controls = 968
+											controls = 978
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+									}
+								}
+								AND = {
+									controls = 343
+									controls = 354
+									controls = 706
+									controls = 718
+									controls = 958
+									OR = {
+										AND = { controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											OR = { controls = 968 controls = 978 }
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+										AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+									}
+								}
+							}
+							OR = {
+								AND = { controls = 1075 controls = 2648 }
+								AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+								AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+								AND = { controls = 1058 controls = 1064 }
+								AND = {
+									OR = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+									OR = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+								}
+								AND = { controls = 1030 controls = 1039 }
+								AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+								AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+								AND = { controls = 981 controls = 1008 }
+							}
+						}
+						AND = {
+							OR = {
+								AND = {
+									OR = {
+										AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+										AND = {
+											controls = 343
+											controls = 354
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+									}
+									controls = 968
+									controls = 978
+									controls = 979
+									controls = 1090
+									controls = 994
+								}
+								AND = {
+									controls = 343
+									controls = 354
+									controls = 706
+									controls = 718
+									controls = 958
+									OR = {
+										AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											controls = 968
+											controls = 978
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+									}
+								}
+							}
+							OR = {
+								controls = 981
+								controls = 1008
+								controls = 977
+								controls = 1030
+								controls = 1039
+								controls = 1058
+								controls = 1064
+								controls = 1077
+								controls = 1075
+								controls = 2648
+							}
+						}
+						AND = {
+							controls = 343
+							controls = 354
+							controls = 706
+							controls = 718
+							controls = 958
+							controls = 968
+							controls = 978
+							controls = 979
+							controls = 1090
+							controls = 994
+						}
+					}
+				}
+			}
+			set_global_flag = rcw_50
+			RUS = {
+				set_country_flag = rcw_got50
+				leadership = 60
+				money = 40000
+				add_country_modifier = { name = the_bonnie_blue_flag duration = 1095 }
+			}
+			RUS = { country_event = { id = 987304 days = 1 } }
+		}
+
+		# 50% (10 hubs) - RUT
+		random_owned = {
+			limit = {
+				is_capital = yes
+				has_global_flag = rcw_active
+				owner = { tag = RUT ai = yes }
+				NOT = { has_global_flag = rcw_50 }
+				RUT = {
+					OR = {
+						AND = {
+							controls = 981
+							controls = 1008
+							controls = 977
+							controls = 1030
+							controls = 1039
+							controls = 1058
+							controls = 1064
+							controls = 1077
+							controls = 1075
+							controls = 2648
+						}
+						AND = {
+							OR = {
+								controls = 343
+								controls = 354
+								controls = 706
+								controls = 718
+								controls = 958
+								controls = 968
+								controls = 978
+								controls = 979
+								controls = 1090
+								controls = 994
+							}
+							OR = {
+								AND = {
+									OR = {
+										AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											controls = 981
+											controls = 1008
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+									}
+									controls = 1058
+									controls = 1064
+									controls = 1077
+									controls = 1075
+									controls = 2648
+								}
+								AND = {
+									controls = 981
+									controls = 1008
+									controls = 977
+									controls = 1030
+									controls = 1039
+									OR = {
+										AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											controls = 1058
+											controls = 1064
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+									}
+								}
+							}
+						}
+						AND = {
+							OR = {
+								AND = { controls = 1090 controls = 994 }
+								AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+								AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+								AND = { controls = 968 controls = 978 }
+								AND = {
+									OR = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+									OR = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+								}
+								AND = { controls = 718 controls = 958 }
+								AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+								AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+								AND = { controls = 343 controls = 354 }
+							}
+							OR = {
+								AND = {
+									OR = {
+										AND = { controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											OR = { controls = 981 controls = 1008 }
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+										AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+									}
+									controls = 1058
+									controls = 1064
+									controls = 1077
+									controls = 1075
+									controls = 2648
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											controls = 981
+											controls = 1008
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+									}
+									OR = {
+										AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											controls = 1058
+											controls = 1064
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+									}
+								}
+								AND = {
+									controls = 981
+									controls = 1008
+									controls = 977
+									controls = 1030
+									controls = 1039
+									OR = {
+										AND = { controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											OR = { controls = 1058 controls = 1064 }
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+										AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+									}
+								}
+							}
+						}
+						AND = {
+							OR = {
+								AND = { controls = 979 controls = 1090 controls = 994 }
+								AND = {
+									OR = { controls = 968 controls = 978 }
+									OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+								}
+								AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+								AND = {
+									OR = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+									OR = {
+										AND = { controls = 1090 controls = 994 }
+										AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+										AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+										AND = { controls = 968 controls = 978 }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 718 controls = 958 }
+										AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+										AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+										AND = { controls = 343 controls = 354 }
+									}
+									OR = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+								}
+								AND = { controls = 706 controls = 718 controls = 958 }
+								AND = {
+									OR = { controls = 343 controls = 354 }
+									OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+								}
+								AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+							}
+							OR = {
+								AND = {
+									OR = {
+										AND = { controls = 1030 controls = 1039 }
+										AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+										AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+										AND = { controls = 981 controls = 1008 }
+									}
+									controls = 1058
+									controls = 1064
+									controls = 1077
+									controls = 1075
+									controls = 2648
+								}
+								AND = {
+									OR = {
+										AND = { controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											OR = { controls = 981 controls = 1008 }
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+										AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+									}
+									OR = {
+										AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											controls = 1058
+											controls = 1064
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+									}
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											controls = 981
+											controls = 1008
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+									}
+									OR = {
+										AND = { controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											OR = { controls = 1058 controls = 1064 }
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+										AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+									}
+								}
+								AND = {
+									controls = 981
+									controls = 1008
+									controls = 977
+									controls = 1030
+									controls = 1039
+									OR = {
+										AND = { controls = 1075 controls = 2648 }
+										AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+										AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+										AND = { controls = 1058 controls = 1064 }
+									}
+								}
+							}
+						}
+						AND = {
+							OR = {
+								AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+								AND = {
+									controls = 968
+									controls = 978
+									OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+								}
+								AND = {
+									OR = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+									OR = {
+										AND = { controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											OR = { controls = 968 controls = 978 }
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+										AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 718 controls = 958 }
+										AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+										AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+										AND = { controls = 343 controls = 354 }
+									}
+									OR = {
+										AND = { controls = 1090 controls = 994 }
+										AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+										AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+										AND = { controls = 968 controls = 978 }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 706 controls = 718 controls = 958 }
+										AND = {
+											OR = { controls = 343 controls = 354 }
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+										AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+									}
+									OR = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+								}
+								AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+								AND = {
+									controls = 343
+									controls = 354
+									OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+								}
+							}
+							OR = {
+								AND = {
+									OR = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+									controls = 1058
+									controls = 1064
+									controls = 1077
+									controls = 1075
+									controls = 2648
+								}
+								AND = {
+									OR = {
+										AND = { controls = 1030 controls = 1039 }
+										AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+										AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+										AND = { controls = 981 controls = 1008 }
+									}
+									OR = {
+										AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											controls = 1058
+											controls = 1064
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											OR = { controls = 981 controls = 1008 }
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+										AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+									}
+									OR = {
+										AND = { controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											OR = { controls = 1058 controls = 1064 }
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+										AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											controls = 981
+											controls = 1008
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+									}
+									OR = {
+										AND = { controls = 1075 controls = 2648 }
+										AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+										AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+										AND = { controls = 1058 controls = 1064 }
+									}
+								}
+								AND = {
+									controls = 981
+									controls = 1008
+									controls = 977
+									controls = 1030
+									controls = 1039
+									OR = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+								}
+							}
+						}
+						AND = {
+							OR = {
+								AND = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+								AND = {
+									OR = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+									OR = {
+										AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											controls = 968
+											controls = 978
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 718 controls = 958 }
+										AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+										AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+										AND = { controls = 343 controls = 354 }
+									}
+									OR = {
+										AND = { controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											OR = { controls = 968 controls = 978 }
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+										AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 706 controls = 718 controls = 958 }
+										AND = {
+											OR = { controls = 343 controls = 354 }
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+										AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+									}
+									OR = {
+										AND = { controls = 1090 controls = 994 }
+										AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+										AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+										AND = { controls = 968 controls = 978 }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+										AND = {
+											controls = 343
+											controls = 354
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+									}
+									OR = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+								}
+								AND = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+							}
+							OR = {
+								AND = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+								AND = {
+									OR = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+									OR = {
+										AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											controls = 1058
+											controls = 1064
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 1030 controls = 1039 }
+										AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+										AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+										AND = { controls = 981 controls = 1008 }
+									}
+									OR = {
+										AND = { controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											OR = { controls = 1058 controls = 1064 }
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+										AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											OR = { controls = 981 controls = 1008 }
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+										AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+									}
+									OR = {
+										AND = { controls = 1075 controls = 2648 }
+										AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+										AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+										AND = { controls = 1058 controls = 1064 }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											controls = 981
+											controls = 1008
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+									}
+									OR = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+								}
+								AND = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+							}
+						}
+						AND = {
+							OR = {
+								AND = {
+									OR = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+									controls = 968
+									controls = 978
+									controls = 979
+									controls = 1090
+									controls = 994
+								}
+								AND = {
+									OR = {
+										AND = { controls = 718 controls = 958 }
+										AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+										AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+										AND = { controls = 343 controls = 354 }
+									}
+									OR = {
+										AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											controls = 968
+											controls = 978
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 706 controls = 718 controls = 958 }
+										AND = {
+											OR = { controls = 343 controls = 354 }
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+										AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+									}
+									OR = {
+										AND = { controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											OR = { controls = 968 controls = 978 }
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+										AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+										AND = {
+											controls = 343
+											controls = 354
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+									}
+									OR = {
+										AND = { controls = 1090 controls = 994 }
+										AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+										AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+										AND = { controls = 968 controls = 978 }
+									}
+								}
+								AND = {
+									controls = 343
+									controls = 354
+									controls = 706
+									controls = 718
+									controls = 958
+									OR = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+								}
+							}
+							OR = {
+								AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+								AND = {
+									controls = 1058
+									controls = 1064
+									OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+								}
+								AND = {
+									OR = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+									OR = {
+										AND = { controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											OR = { controls = 1058 controls = 1064 }
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+										AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 1030 controls = 1039 }
+										AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+										AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+										AND = { controls = 981 controls = 1008 }
+									}
+									OR = {
+										AND = { controls = 1075 controls = 2648 }
+										AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+										AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+										AND = { controls = 1058 controls = 1064 }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											OR = { controls = 981 controls = 1008 }
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+										AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+									}
+									OR = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+								}
+								AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+								AND = {
+									controls = 981
+									controls = 1008
+									OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+								}
+							}
+						}
+						AND = {
+							OR = {
+								AND = {
+									OR = {
+										AND = { controls = 718 controls = 958 }
+										AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+										AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+										AND = { controls = 343 controls = 354 }
+									}
+									controls = 968
+									controls = 978
+									controls = 979
+									controls = 1090
+									controls = 994
+								}
+								AND = {
+									OR = {
+										AND = { controls = 706 controls = 718 controls = 958 }
+										AND = {
+											OR = { controls = 343 controls = 354 }
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+										AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+									}
+									OR = {
+										AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											controls = 968
+											controls = 978
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+									}
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+										AND = {
+											controls = 343
+											controls = 354
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+									}
+									OR = {
+										AND = { controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											OR = { controls = 968 controls = 978 }
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+										AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+									}
+								}
+								AND = {
+									controls = 343
+									controls = 354
+									controls = 706
+									controls = 718
+									controls = 958
+									OR = {
+										AND = { controls = 1090 controls = 994 }
+										AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+										AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+										AND = { controls = 968 controls = 978 }
+									}
+								}
+							}
+							OR = {
+								AND = { controls = 1077 controls = 1075 controls = 2648 }
+								AND = {
+									OR = { controls = 1058 controls = 1064 }
+									OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+								}
+								AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+								AND = {
+									OR = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+									OR = {
+										AND = { controls = 1075 controls = 2648 }
+										AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+										AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+										AND = { controls = 1058 controls = 1064 }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 1030 controls = 1039 }
+										AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+										AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+										AND = { controls = 981 controls = 1008 }
+									}
+									OR = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+								}
+								AND = { controls = 977 controls = 1030 controls = 1039 }
+								AND = {
+									OR = { controls = 981 controls = 1008 }
+									OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+								}
+								AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+							}
+						}
+						AND = {
+							OR = {
+								AND = {
+									OR = {
+										AND = { controls = 706 controls = 718 controls = 958 }
+										AND = {
+											OR = { controls = 343 controls = 354 }
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+										AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+									}
+									controls = 968
+									controls = 978
+									controls = 979
+									controls = 1090
+									controls = 994
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+										AND = {
+											controls = 343
+											controls = 354
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+									}
+									OR = {
+										AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											controls = 968
+											controls = 978
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+									}
+								}
+								AND = {
+									controls = 343
+									controls = 354
+									controls = 706
+									controls = 718
+									controls = 958
+									OR = {
+										AND = { controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											OR = { controls = 968 controls = 978 }
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+										AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+									}
+								}
+							}
+							OR = {
+								AND = { controls = 1075 controls = 2648 }
+								AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+								AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+								AND = { controls = 1058 controls = 1064 }
+								AND = {
+									OR = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+									OR = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+								}
+								AND = { controls = 1030 controls = 1039 }
+								AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+								AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+								AND = { controls = 981 controls = 1008 }
+							}
+						}
+						AND = {
+							OR = {
+								AND = {
+									OR = {
+										AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+										AND = {
+											controls = 343
+											controls = 354
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+									}
+									controls = 968
+									controls = 978
+									controls = 979
+									controls = 1090
+									controls = 994
+								}
+								AND = {
+									controls = 343
+									controls = 354
+									controls = 706
+									controls = 718
+									controls = 958
+									OR = {
+										AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											controls = 968
+											controls = 978
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+									}
+								}
+							}
+							OR = {
+								controls = 981
+								controls = 1008
+								controls = 977
+								controls = 1030
+								controls = 1039
+								controls = 1058
+								controls = 1064
+								controls = 1077
+								controls = 1075
+								controls = 2648
+							}
+						}
+						AND = {
+							controls = 343
+							controls = 354
+							controls = 706
+							controls = 718
+							controls = 958
+							controls = 968
+							controls = 978
+							controls = 979
+							controls = 1090
+							controls = 994
+						}
+					}
+				}
+			}
+			set_global_flag = rcw_50
+			RUT = {
+				set_country_flag = rcw_got50
+				leadership = 60
+				money = 40000
+				add_country_modifier = { name = the_bonnie_blue_flag duration = 1095 }
+			}
+			RUS = { country_event = { id = 987304 days = 1 } }
+		}
+
+		# 75% (15 hubs) - RUS
+		random_owned = {
+			limit = {
+				is_capital = yes
+				has_global_flag = rcw_active
+				owner = { tag = RUT ai = yes }
+				NOT = { has_global_flag = rcw_75 }
+				RUS = {
+					OR = {
+						AND = {
+							OR = {
+								AND = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+								AND = {
+									OR = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+									OR = {
+										AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											controls = 968
+											controls = 978
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 718 controls = 958 }
+										AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+										AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+										AND = { controls = 343 controls = 354 }
+									}
+									OR = {
+										AND = { controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											OR = { controls = 968 controls = 978 }
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+										AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 706 controls = 718 controls = 958 }
+										AND = {
+											OR = { controls = 343 controls = 354 }
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+										AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+									}
+									OR = {
+										AND = { controls = 1090 controls = 994 }
+										AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+										AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+										AND = { controls = 968 controls = 978 }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+										AND = {
+											controls = 343
+											controls = 354
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+									}
+									OR = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+								}
+								AND = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+							}
+							controls = 981
+							controls = 1008
+							controls = 977
+							controls = 1030
+							controls = 1039
+							controls = 1058
+							controls = 1064
+							controls = 1077
+							controls = 1075
+							controls = 2648
+						}
+						AND = {
+							OR = {
+								AND = {
+									OR = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+									controls = 968
+									controls = 978
+									controls = 979
+									controls = 1090
+									controls = 994
+								}
+								AND = {
+									OR = {
+										AND = { controls = 718 controls = 958 }
+										AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+										AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+										AND = { controls = 343 controls = 354 }
+									}
+									OR = {
+										AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											controls = 968
+											controls = 978
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 706 controls = 718 controls = 958 }
+										AND = {
+											OR = { controls = 343 controls = 354 }
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+										AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+									}
+									OR = {
+										AND = { controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											OR = { controls = 968 controls = 978 }
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+										AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+										AND = {
+											controls = 343
+											controls = 354
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+									}
+									OR = {
+										AND = { controls = 1090 controls = 994 }
+										AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+										AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+										AND = { controls = 968 controls = 978 }
+									}
+								}
+								AND = {
+									controls = 343
+									controls = 354
+									controls = 706
+									controls = 718
+									controls = 958
+									OR = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+								}
+							}
+							OR = {
+								AND = {
+									OR = {
+										AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											controls = 981
+											controls = 1008
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+									}
+									controls = 1058
+									controls = 1064
+									controls = 1077
+									controls = 1075
+									controls = 2648
+								}
+								AND = {
+									controls = 981
+									controls = 1008
+									controls = 977
+									controls = 1030
+									controls = 1039
+									OR = {
+										AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											controls = 1058
+											controls = 1064
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+									}
+								}
+							}
+						}
+						AND = {
+							OR = {
+								AND = {
+									OR = {
+										AND = { controls = 718 controls = 958 }
+										AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+										AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+										AND = { controls = 343 controls = 354 }
+									}
+									controls = 968
+									controls = 978
+									controls = 979
+									controls = 1090
+									controls = 994
+								}
+								AND = {
+									OR = {
+										AND = { controls = 706 controls = 718 controls = 958 }
+										AND = {
+											OR = { controls = 343 controls = 354 }
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+										AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+									}
+									OR = {
+										AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											controls = 968
+											controls = 978
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+									}
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+										AND = {
+											controls = 343
+											controls = 354
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+									}
+									OR = {
+										AND = { controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											OR = { controls = 968 controls = 978 }
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+										AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+									}
+								}
+								AND = {
+									controls = 343
+									controls = 354
+									controls = 706
+									controls = 718
+									controls = 958
+									OR = {
+										AND = { controls = 1090 controls = 994 }
+										AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+										AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+										AND = { controls = 968 controls = 978 }
+									}
+								}
+							}
+							OR = {
+								AND = {
+									OR = {
+										AND = { controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											OR = { controls = 981 controls = 1008 }
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+										AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+									}
+									controls = 1058
+									controls = 1064
+									controls = 1077
+									controls = 1075
+									controls = 2648
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											controls = 981
+											controls = 1008
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+									}
+									OR = {
+										AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											controls = 1058
+											controls = 1064
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+									}
+								}
+								AND = {
+									controls = 981
+									controls = 1008
+									controls = 977
+									controls = 1030
+									controls = 1039
+									OR = {
+										AND = { controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											OR = { controls = 1058 controls = 1064 }
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+										AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+									}
+								}
+							}
+						}
+						AND = {
+							OR = {
+								AND = {
+									OR = {
+										AND = { controls = 706 controls = 718 controls = 958 }
+										AND = {
+											OR = { controls = 343 controls = 354 }
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+										AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+									}
+									controls = 968
+									controls = 978
+									controls = 979
+									controls = 1090
+									controls = 994
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+										AND = {
+											controls = 343
+											controls = 354
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+									}
+									OR = {
+										AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											controls = 968
+											controls = 978
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+									}
+								}
+								AND = {
+									controls = 343
+									controls = 354
+									controls = 706
+									controls = 718
+									controls = 958
+									OR = {
+										AND = { controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											OR = { controls = 968 controls = 978 }
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+										AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+									}
+								}
+							}
+							OR = {
+								AND = {
+									OR = {
+										AND = { controls = 1030 controls = 1039 }
+										AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+										AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+										AND = { controls = 981 controls = 1008 }
+									}
+									controls = 1058
+									controls = 1064
+									controls = 1077
+									controls = 1075
+									controls = 2648
+								}
+								AND = {
+									OR = {
+										AND = { controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											OR = { controls = 981 controls = 1008 }
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+										AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+									}
+									OR = {
+										AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											controls = 1058
+											controls = 1064
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+									}
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											controls = 981
+											controls = 1008
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+									}
+									OR = {
+										AND = { controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											OR = { controls = 1058 controls = 1064 }
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+										AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+									}
+								}
+								AND = {
+									controls = 981
+									controls = 1008
+									controls = 977
+									controls = 1030
+									controls = 1039
+									OR = {
+										AND = { controls = 1075 controls = 2648 }
+										AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+										AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+										AND = { controls = 1058 controls = 1064 }
+									}
+								}
+							}
+						}
+						AND = {
+							OR = {
+								AND = {
+									OR = {
+										AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+										AND = {
+											controls = 343
+											controls = 354
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+									}
+									controls = 968
+									controls = 978
+									controls = 979
+									controls = 1090
+									controls = 994
+								}
+								AND = {
+									controls = 343
+									controls = 354
+									controls = 706
+									controls = 718
+									controls = 958
+									OR = {
+										AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											controls = 968
+											controls = 978
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+									}
+								}
+							}
+							OR = {
+								AND = {
+									OR = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+									controls = 1058
+									controls = 1064
+									controls = 1077
+									controls = 1075
+									controls = 2648
+								}
+								AND = {
+									OR = {
+										AND = { controls = 1030 controls = 1039 }
+										AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+										AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+										AND = { controls = 981 controls = 1008 }
+									}
+									OR = {
+										AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											controls = 1058
+											controls = 1064
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											OR = { controls = 981 controls = 1008 }
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+										AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+									}
+									OR = {
+										AND = { controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											OR = { controls = 1058 controls = 1064 }
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+										AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											controls = 981
+											controls = 1008
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+									}
+									OR = {
+										AND = { controls = 1075 controls = 2648 }
+										AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+										AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+										AND = { controls = 1058 controls = 1064 }
+									}
+								}
+								AND = {
+									controls = 981
+									controls = 1008
+									controls = 977
+									controls = 1030
+									controls = 1039
+									OR = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+								}
+							}
+						}
+						AND = {
+							controls = 343
+							controls = 354
+							controls = 706
+							controls = 718
+							controls = 958
+							controls = 968
+							controls = 978
+							controls = 979
+							controls = 1090
+							controls = 994
+							OR = {
+								AND = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+								AND = {
+									OR = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+									OR = {
+										AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											controls = 1058
+											controls = 1064
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 1030 controls = 1039 }
+										AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+										AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+										AND = { controls = 981 controls = 1008 }
+									}
+									OR = {
+										AND = { controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											OR = { controls = 1058 controls = 1064 }
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+										AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											OR = { controls = 981 controls = 1008 }
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+										AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+									}
+									OR = {
+										AND = { controls = 1075 controls = 2648 }
+										AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+										AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+										AND = { controls = 1058 controls = 1064 }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											controls = 981
+											controls = 1008
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+									}
+									OR = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+								}
+								AND = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+							}
+						}
+					}
+				}
+			}
+			set_global_flag = rcw_75
+			RUS = {
+				set_country_flag = rcw_got75
+				money = 60000
+				prestige = 30
+				add_country_modifier = { name = prussian_general_staff duration = 1095 }
+			}
+			RUS = { country_event = { id = 987305 days = 1 } }
+		}
+
+		# 75% (15 hubs) - RUT
+		random_owned = {
+			limit = {
+				is_capital = yes
+				has_global_flag = rcw_active
+				owner = { tag = RUT ai = yes }
+				NOT = { has_global_flag = rcw_75 }
+				RUT = {
+					OR = {
+						AND = {
+							OR = {
+								AND = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+								AND = {
+									OR = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+									OR = {
+										AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											controls = 968
+											controls = 978
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 718 controls = 958 }
+										AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+										AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+										AND = { controls = 343 controls = 354 }
+									}
+									OR = {
+										AND = { controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											OR = { controls = 968 controls = 978 }
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+										AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 706 controls = 718 controls = 958 }
+										AND = {
+											OR = { controls = 343 controls = 354 }
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+										AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+									}
+									OR = {
+										AND = { controls = 1090 controls = 994 }
+										AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+										AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+										AND = { controls = 968 controls = 978 }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+										AND = {
+											controls = 343
+											controls = 354
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+									}
+									OR = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+								}
+								AND = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+							}
+							controls = 981
+							controls = 1008
+							controls = 977
+							controls = 1030
+							controls = 1039
+							controls = 1058
+							controls = 1064
+							controls = 1077
+							controls = 1075
+							controls = 2648
+						}
+						AND = {
+							OR = {
+								AND = {
+									OR = { controls = 343 controls = 354 controls = 706 controls = 718 controls = 958 }
+									controls = 968
+									controls = 978
+									controls = 979
+									controls = 1090
+									controls = 994
+								}
+								AND = {
+									OR = {
+										AND = { controls = 718 controls = 958 }
+										AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+										AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+										AND = { controls = 343 controls = 354 }
+									}
+									OR = {
+										AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											controls = 968
+											controls = 978
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 706 controls = 718 controls = 958 }
+										AND = {
+											OR = { controls = 343 controls = 354 }
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+										AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+									}
+									OR = {
+										AND = { controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											OR = { controls = 968 controls = 978 }
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+										AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+										AND = {
+											controls = 343
+											controls = 354
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+									}
+									OR = {
+										AND = { controls = 1090 controls = 994 }
+										AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+										AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+										AND = { controls = 968 controls = 978 }
+									}
+								}
+								AND = {
+									controls = 343
+									controls = 354
+									controls = 706
+									controls = 718
+									controls = 958
+									OR = { controls = 968 controls = 978 controls = 979 controls = 1090 controls = 994 }
+								}
+							}
+							OR = {
+								AND = {
+									OR = {
+										AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											controls = 981
+											controls = 1008
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+									}
+									controls = 1058
+									controls = 1064
+									controls = 1077
+									controls = 1075
+									controls = 2648
+								}
+								AND = {
+									controls = 981
+									controls = 1008
+									controls = 977
+									controls = 1030
+									controls = 1039
+									OR = {
+										AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											controls = 1058
+											controls = 1064
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+									}
+								}
+							}
+						}
+						AND = {
+							OR = {
+								AND = {
+									OR = {
+										AND = { controls = 718 controls = 958 }
+										AND = { controls = 706 OR = { controls = 718 controls = 958 } }
+										AND = { OR = { controls = 343 controls = 354 } OR = { controls = 706 controls = 718 controls = 958 } }
+										AND = { controls = 343 controls = 354 }
+									}
+									controls = 968
+									controls = 978
+									controls = 979
+									controls = 1090
+									controls = 994
+								}
+								AND = {
+									OR = {
+										AND = { controls = 706 controls = 718 controls = 958 }
+										AND = {
+											OR = { controls = 343 controls = 354 }
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+										AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+									}
+									OR = {
+										AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											controls = 968
+											controls = 978
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+									}
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+										AND = {
+											controls = 343
+											controls = 354
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+									}
+									OR = {
+										AND = { controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											OR = { controls = 968 controls = 978 }
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+										AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+									}
+								}
+								AND = {
+									controls = 343
+									controls = 354
+									controls = 706
+									controls = 718
+									controls = 958
+									OR = {
+										AND = { controls = 1090 controls = 994 }
+										AND = { controls = 979 OR = { controls = 1090 controls = 994 } }
+										AND = { OR = { controls = 968 controls = 978 } OR = { controls = 979 controls = 1090 controls = 994 } }
+										AND = { controls = 968 controls = 978 }
+									}
+								}
+							}
+							OR = {
+								AND = {
+									OR = {
+										AND = { controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											OR = { controls = 981 controls = 1008 }
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+										AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+									}
+									controls = 1058
+									controls = 1064
+									controls = 1077
+									controls = 1075
+									controls = 2648
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											controls = 981
+											controls = 1008
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+									}
+									OR = {
+										AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											controls = 1058
+											controls = 1064
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+									}
+								}
+								AND = {
+									controls = 981
+									controls = 1008
+									controls = 977
+									controls = 1030
+									controls = 1039
+									OR = {
+										AND = { controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											OR = { controls = 1058 controls = 1064 }
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+										AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+									}
+								}
+							}
+						}
+						AND = {
+							OR = {
+								AND = {
+									OR = {
+										AND = { controls = 706 controls = 718 controls = 958 }
+										AND = {
+											OR = { controls = 343 controls = 354 }
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+										AND = { controls = 343 controls = 354 OR = { controls = 706 controls = 718 controls = 958 } }
+									}
+									controls = 968
+									controls = 978
+									controls = 979
+									controls = 1090
+									controls = 994
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+										AND = {
+											controls = 343
+											controls = 354
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+									}
+									OR = {
+										AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											controls = 968
+											controls = 978
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+									}
+								}
+								AND = {
+									controls = 343
+									controls = 354
+									controls = 706
+									controls = 718
+									controls = 958
+									OR = {
+										AND = { controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											OR = { controls = 968 controls = 978 }
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+										AND = { controls = 968 controls = 978 OR = { controls = 979 controls = 1090 controls = 994 } }
+									}
+								}
+							}
+							OR = {
+								AND = {
+									OR = {
+										AND = { controls = 1030 controls = 1039 }
+										AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+										AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+										AND = { controls = 981 controls = 1008 }
+									}
+									controls = 1058
+									controls = 1064
+									controls = 1077
+									controls = 1075
+									controls = 2648
+								}
+								AND = {
+									OR = {
+										AND = { controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											OR = { controls = 981 controls = 1008 }
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+										AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+									}
+									OR = {
+										AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											controls = 1058
+											controls = 1064
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+									}
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											controls = 981
+											controls = 1008
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+									}
+									OR = {
+										AND = { controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											OR = { controls = 1058 controls = 1064 }
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+										AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+									}
+								}
+								AND = {
+									controls = 981
+									controls = 1008
+									controls = 977
+									controls = 1030
+									controls = 1039
+									OR = {
+										AND = { controls = 1075 controls = 2648 }
+										AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+										AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+										AND = { controls = 1058 controls = 1064 }
+									}
+								}
+							}
+						}
+						AND = {
+							OR = {
+								AND = {
+									OR = {
+										AND = { OR = { controls = 343 controls = 354 } controls = 706 controls = 718 controls = 958 }
+										AND = {
+											controls = 343
+											controls = 354
+											OR = { AND = { controls = 718 controls = 958 } AND = { controls = 706 OR = { controls = 718 controls = 958 } } }
+										}
+									}
+									controls = 968
+									controls = 978
+									controls = 979
+									controls = 1090
+									controls = 994
+								}
+								AND = {
+									controls = 343
+									controls = 354
+									controls = 706
+									controls = 718
+									controls = 958
+									OR = {
+										AND = { OR = { controls = 968 controls = 978 } controls = 979 controls = 1090 controls = 994 }
+										AND = {
+											controls = 968
+											controls = 978
+											OR = { AND = { controls = 1090 controls = 994 } AND = { controls = 979 OR = { controls = 1090 controls = 994 } } }
+										}
+									}
+								}
+							}
+							OR = {
+								AND = {
+									OR = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+									controls = 1058
+									controls = 1064
+									controls = 1077
+									controls = 1075
+									controls = 2648
+								}
+								AND = {
+									OR = {
+										AND = { controls = 1030 controls = 1039 }
+										AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+										AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+										AND = { controls = 981 controls = 1008 }
+									}
+									OR = {
+										AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											controls = 1058
+											controls = 1064
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											OR = { controls = 981 controls = 1008 }
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+										AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+									}
+									OR = {
+										AND = { controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											OR = { controls = 1058 controls = 1064 }
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+										AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											controls = 981
+											controls = 1008
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+									}
+									OR = {
+										AND = { controls = 1075 controls = 2648 }
+										AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+										AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+										AND = { controls = 1058 controls = 1064 }
+									}
+								}
+								AND = {
+									controls = 981
+									controls = 1008
+									controls = 977
+									controls = 1030
+									controls = 1039
+									OR = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+								}
+							}
+						}
+						AND = {
+							controls = 343
+							controls = 354
+							controls = 706
+							controls = 718
+							controls = 958
+							controls = 968
+							controls = 978
+							controls = 979
+							controls = 1090
+							controls = 994
+							OR = {
+								AND = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+								AND = {
+									OR = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+									OR = {
+										AND = { OR = { controls = 1058 controls = 1064 } controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											controls = 1058
+											controls = 1064
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 1030 controls = 1039 }
+										AND = { controls = 977 OR = { controls = 1030 controls = 1039 } }
+										AND = { OR = { controls = 981 controls = 1008 } OR = { controls = 977 controls = 1030 controls = 1039 } }
+										AND = { controls = 981 controls = 1008 }
+									}
+									OR = {
+										AND = { controls = 1077 controls = 1075 controls = 2648 }
+										AND = {
+											OR = { controls = 1058 controls = 1064 }
+											OR = { AND = { controls = 1075 controls = 2648 } AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } } }
+										}
+										AND = { controls = 1058 controls = 1064 OR = { controls = 1077 controls = 1075 controls = 2648 } }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											OR = { controls = 981 controls = 1008 }
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+										AND = { controls = 981 controls = 1008 OR = { controls = 977 controls = 1030 controls = 1039 } }
+									}
+									OR = {
+										AND = { controls = 1075 controls = 2648 }
+										AND = { controls = 1077 OR = { controls = 1075 controls = 2648 } }
+										AND = { OR = { controls = 1058 controls = 1064 } OR = { controls = 1077 controls = 1075 controls = 2648 } }
+										AND = { controls = 1058 controls = 1064 }
+									}
+								}
+								AND = {
+									OR = {
+										AND = { OR = { controls = 981 controls = 1008 } controls = 977 controls = 1030 controls = 1039 }
+										AND = {
+											controls = 981
+											controls = 1008
+											OR = { AND = { controls = 1030 controls = 1039 } AND = { controls = 977 OR = { controls = 1030 controls = 1039 } } }
+										}
+									}
+									OR = { controls = 1058 controls = 1064 controls = 1077 controls = 1075 controls = 2648 }
+								}
+								AND = { controls = 981 controls = 1008 controls = 977 controls = 1030 controls = 1039 }
+							}
+						}
+					}
+				}
+			}
+			set_global_flag = rcw_75
+			RUT = {
+				set_country_flag = rcw_got75
+				money = 60000
+				prestige = 30
+				add_country_modifier = { name = prussian_general_staff duration = 1095 }
+			}
+			RUS = { country_event = { id = 987305 days = 1 } }
+		}
+
+		# All 20 hubs - RUS (red)
+		random_owned = {
+			limit = {
+				is_capital = yes
+				has_global_flag = rcw_active
+				owner = { tag = RUT ai = yes }
+				NOT = { has_global_flag = rcw_done }
+				has_global_flag = rcw_player_red
+				RUS = {
+					controls = 343
+					controls = 354
+					controls = 706
+					controls = 718
+					controls = 958
+					controls = 968
+					controls = 978
+					controls = 979
+					controls = 1090
+					controls = 994
+					controls = 981
+					controls = 1008
+					controls = 977
+					controls = 1030
+					controls = 1039
+					controls = 1058
+					controls = 1064
+					controls = 1077
+					controls = 1075
+					controls = 2648
+				}
+			}
+			clr_global_flag = rcw_active
+			set_global_flag = rcw_done
+			RUS = {
+				set_country_flag = rcw_winner
+				set_cosmetic_tag = rcw_red_win
+			}
+			RUS = { country_event = { id = 987301 days = 1 } }
+		}
+
+		# All 20 hubs - RUS (blue)
+		random_owned = {
+			limit = {
+				is_capital = yes
+				has_global_flag = rcw_active
+				owner = { tag = RUT ai = yes }
+				NOT = { has_global_flag = rcw_done }
+				NOT = { has_global_flag = rcw_player_red }
+				RUS = {
+					controls = 343
+					controls = 354
+					controls = 706
+					controls = 718
+					controls = 958
+					controls = 968
+					controls = 978
+					controls = 979
+					controls = 1090
+					controls = 994
+					controls = 981
+					controls = 1008
+					controls = 977
+					controls = 1030
+					controls = 1039
+					controls = 1058
+					controls = 1064
+					controls = 1077
+					controls = 1075
+					controls = 2648
+				}
+			}
+			clr_global_flag = rcw_active
+			set_global_flag = rcw_done
+			RUS = {
+				set_country_flag = rcw_winner
+				set_cosmetic_tag = rcw_blue_win
+			}
+			RUS = { country_event = { id = 987302 days = 1 } }
+		}
+
+		# All 20 hubs - RUT (red)
+		random_owned = {
+			limit = {
+				is_capital = yes
+				has_global_flag = rcw_active
+				owner = { tag = RUT ai = yes }
+				NOT = { has_global_flag = rcw_done }
+				NOT = { has_global_flag = rcw_player_red }
+				RUT = {
+					controls = 343
+					controls = 354
+					controls = 706
+					controls = 718
+					controls = 958
+					controls = 968
+					controls = 978
+					controls = 979
+					controls = 1090
+					controls = 994
+					controls = 981
+					controls = 1008
+					controls = 977
+					controls = 1030
+					controls = 1039
+					controls = 1058
+					controls = 1064
+					controls = 1077
+					controls = 1075
+					controls = 2648
+				}
+			}
+			clr_global_flag = rcw_active
+			set_global_flag = rcw_done
+			RUT = {
+				set_country_flag = rcw_winner
+				set_cosmetic_tag = rcw_red_win
+			}
+			RUS = { country_event = { id = 987301 days = 1 } }
+		}
+
+		# All 20 hubs - RUT (blue)
+		random_owned = {
+			limit = {
+				is_capital = yes
+				has_global_flag = rcw_active
+				owner = { tag = RUT ai = yes }
+				NOT = { has_global_flag = rcw_done }
+				has_global_flag = rcw_player_red
+				RUT = {
+					controls = 343
+					controls = 354
+					controls = 706
+					controls = 718
+					controls = 958
+					controls = 968
+					controls = 978
+					controls = 979
+					controls = 1090
+					controls = 994
+					controls = 981
+					controls = 1008
+					controls = 977
+					controls = 1030
+					controls = 1039
+					controls = 1058
+					controls = 1064
+					controls = 1077
+					controls = 1075
+					controls = 2648
+				}
+			}
+			clr_global_flag = rcw_active
+			set_global_flag = rcw_done
+			RUT = {
+				set_country_flag = rcw_winner
+				set_cosmetic_tag = rcw_blue_win
+			}
+			RUS = { country_event = { id = 987302 days = 1 } }
+		}
+
+		# Recheck after all effects. A queued event after settlement cannot enqueue another.
+		random_owned = {
+			limit = {
+				is_capital = yes
+				has_global_flag = rcw_active
+				owner = { tag = RUT ai = yes }
+			}
+			owner = { country_event = { id = 987340 days = 1 } }
+		}
+	}
+}

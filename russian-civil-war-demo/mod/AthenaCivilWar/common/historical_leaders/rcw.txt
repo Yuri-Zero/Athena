@@ -1,0 +1,21 @@
+# Fictional officers for the 1836 reenactment. The choice of side determines
+# which tag receives each historical_id, so neither has a fixed country.
+rcw_red_commander = {
+    name = "伊利亚·格罗莫夫"
+    type = general
+    age = 35
+    portrait = russian_general_4
+    prestige = 0.35
+    personality = rcw_red_initiative
+    background = rcw_red_railman
+}
+
+rcw_blue_commander = {
+    name = "帕维尔·别洛夫"
+    type = general
+    age = 46
+    portrait = russian_general_10
+    prestige = 0.35
+    personality = rcw_blue_resolve
+    background = rcw_blue_cavalry
+}

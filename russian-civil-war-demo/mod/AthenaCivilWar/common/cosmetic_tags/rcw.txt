@@ -1,0 +1,34 @@
+rcw_red = {
+    name = "工农红军"
+    adjective = "红军"
+    flag = "RUS_communist.tga"
+    color = { 192 51 45 }
+}
+
+rcw_blue = {
+    name = "俄国白军"
+    adjective = "白军"
+    flag = "RUS_republic.tga"
+    color = { 52 101 168 }
+}
+
+rcw_local = {
+    name = "地方自治联合会"
+    adjective = "自治军"
+    flag = "BYE.tga"
+    color = { 220 218 205 }
+}
+
+rcw_red_win = {
+    name = "俄罗斯苏维埃共和国"
+    adjective = "苏维埃俄国"
+    flag = "RUS_communist.tga"
+    color = { 171 34 40 }
+}
+
+rcw_blue_win = {
+    name = "全俄罗斯临时政府"
+    adjective = "俄罗斯"
+    flag = "RUS_republic.tga"
+    color = { 43 80 140 }
+}

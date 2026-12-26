@@ -20,6 +20,7 @@ inline string serialize(const Roster& roster){
         n(l.birth);n(l.death);
         auto field=[&](string_view s){data+=' ';data+=s.empty()?"-":cosmetic::hexEncode(s);};
         field(l.name);field(l.portrait);field(l.personality);field(l.background);
+        if(!l.loyalty.empty()) field(l.loyalty);
         data+="\r\n";
     }
     return data;
@@ -49,7 +50,8 @@ inline bool readRecord(string_view line,Leader& l,bool preview=false){
         return native?out.find_first_of("\r\n\0",0,3)==out.npos:validText(out);
     };
     if(!field(l.name) || l.name.empty() || !field(l.portrait) ||
-       !field(l.personality) || !field(l.background) || !line.empty()) return false;
+       !field(l.personality) || !field(l.background)) return false;
+    if(!line.empty() && (preview || !field(l.loyalty) || !cosmetic::validId(l.loyalty) || !line.empty())) return false;
     if(!native && (!cosmetic::validId(l.personality) || !cosmetic::validId(l.background))) return false;
     return true;
 }

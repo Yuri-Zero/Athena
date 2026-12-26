@@ -1,0 +1,34 @@
+scripted_gui = {
+    allocation = {
+        window_name = allocation_panel
+        context_type = player_context
+        initially_visible = no
+        potential = { OR = { tag = AUS tag = FRA tag = PRU } }
+
+        triggers = {
+            invest_click_enabled = { check_variable = { alloc_used < 3 } }
+            reserve_click_enabled = { check_variable = { alloc_used < 3 } }
+        }
+        effects = {
+            invest_click = {
+                add_to_variable = { alloc_invest = 1 }
+                add_to_variable = { alloc_used = 1 }
+                native = { log_variable = gui:alloc_invest }
+            }
+            reserve_click = {
+                add_to_variable = { alloc_reserve = 1 }
+                add_to_variable = { alloc_used = 1 }
+                native = { log_variable = gui:alloc_reserve }
+            }
+        }
+        ai = {
+            cooldown_days = 30
+            trigger = { check_variable = { alloc_used < 3 } }
+            invest_click = {
+                weight = 3
+                trigger = { war = no }
+            }
+            reserve_click = { weight = 1 }
+        }
+    }
+}

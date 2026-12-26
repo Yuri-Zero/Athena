@@ -6,12 +6,24 @@
 #include "cosmetic_tags.h"
 #include "leader_pool.h"
 #include "historical_leaders.h"
+#include "campaign.h"
+#include "flow.h"
 #include "../loader/config.h"
+#include "sg_layout.h"
+#include "sg_logic.h"
+#include "sg_ai.h"
+#include "sg_store.h"
 #include <sstream>
 #include <cassert>
 #include <cstdio>
 using namespace v2;
 int main(){
+    testCampaign();
+    testFlow();
+    testScriptedLayouts();
+    testScriptedLogic();
+    testScriptedAi();
+    testScriptedStore();
     testMapLabels();
     testCosmeticTags();
     testLeaderPool();

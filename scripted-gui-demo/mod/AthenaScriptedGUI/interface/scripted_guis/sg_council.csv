@@ -1,0 +1,46 @@
+SG_BALANCE;国库  £[?money]     ·     每局仅可批准一次
+SG_CLOSE;返回
+SG_FRA_TAB;陆军部会操　 F7
+SG_FRA_TAB_HINT;打开法国陆军部，安排香槟平原的演习科目。
+SG_FRA_TITLE;法国陆军部    /    秋季演习委员会
+SG_FRA_ART;黎明时分，参谋人员在军帐内核对行军路线。
+SG_FRA_MANOEUVRE;香槟平原会操
+SG_FRA_INSTRUCTIONS;请安排两至六场演习。两类科目都入选，或排满六场，各可额外获得 1 点威望。
+SG_FRA_ADD_INFANTRY;＋  步兵操演
+SG_FRA_ADD_STAFF;＋  参谋推演
+SG_FRA_HINT_INFANTRY;在日程末尾增加一场步兵操演，训练各营协同前进。
+SG_FRA_HINT_STAFF;在日程末尾增加一场参谋推演，检验各军的调度计划。
+SG_FRA_ROSTER;演习日程
+SG_FRA_EMPTY;请从左侧添加演习科目
+SG_FRA_SCROLL;滚动鼠标滚轮查看完整日程
+SG_FRA_MIX;○  两类兼备     +1
+SG_FRA_MIX_READY;◆  两类兼备     +1
+SG_FRA_FULL;○  排满六场     +1
+SG_FRA_FULL_READY;◆  排满六场     +1
+SG_FRA_COST;经费  £1,000    ·    基础威望  +2
+SG_FRA_APPROVED;演习令已签发    ·    威望  +[?fra_reward]
+SG_FRA_SUBMIT;签发演习令
+SG_FRA_SUBMIT_HINT;至少安排两场演习，国库须有 £1,000。签发后立即扣款并获得 2 至 4 点威望，日程随即锁定。
+SG_FRA_INFANTRY;步兵操演
+SG_FRA_STAFF;参谋推演
+SG_FRA_REMOVE;撤回
+SG_FRA_REMOVE_HINT;只撤回这一场演习，后续安排依次提前。
+SG_RUS_TAB;铁道测绘局　 F7
+SG_RUS_TAB_HINT;打开俄国铁道测绘局，选定圣彼得堡南线的勘测范围。
+SG_RUS_TITLE;俄罗斯帝国    /    铁道测绘委员会
+SG_RUS_SURVEY;圣彼得堡南线勘测
+SG_RUS_CITY;圣彼得堡
+SG_RUS_NEAR;南郊
+SG_RUS_MIDDLE;沙皇村
+SG_RUS_FAR;帕夫洛夫斯克
+SG_RUS_SHORT;南郊试勘    £500
+SG_RUS_MEDIUM;勘至沙皇村    £1,000
+SG_RUS_LONG;全线勘测    £1,800
+SG_RUS_SHORT_HINT;仅勘测首都近郊，拨款 £500，获得 1 点威望。
+SG_RUS_MEDIUM_HINT;沿线勘测至沙皇村，拨款 £1,000，获得 2 点威望。
+SG_RUS_LONG_HINT;勘测至帕夫洛夫斯克，拨款 £1,800，获得 4 点威望。
+SG_RUS_INSTRUCTIONS;选择勘测终点。金线标出拟勘测的路段，拨款仅用于测绘，不会直接建成铁路。
+SG_RUS_COST;拨款  £[?rus_cost]    ·    预计威望  +[?rus_reward]
+SG_RUS_APPROVED;勘测经费已拨付    ·    威望  +[?rus_reward]
+SG_RUS_SUBMIT;批准拨款
+SG_RUS_SUBMIT_HINT;国库余额须足够支付所选方案。批准后立即扣款并获得威望，勘测终点随即锁定。

@@ -1,0 +1,12 @@
+spriteTypes = {
+    # The same panoramic illustration supplies two cropped project thumbnails.
+    spriteType = {
+        name = "GFX_sg_manoeuvres"
+        texturefile = "gfx/scripted_guis/manoeuvres.tga"
+    }
+    spriteType = {
+        name = "GFX_sg_exercises"
+        texturefile = "gfx/scripted_guis/manoeuvres.tga"
+        noOfFrames = 2
+    }
+}

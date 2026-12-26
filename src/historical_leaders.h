@@ -53,7 +53,7 @@ inline string get(const Fields& f,string_view k,string fallback={}){
     return i==f.end()?fallback:i->second;
 }
 struct Leader {
-    string id,name,owner,portrait,personality,background;
+    string id,name,owner,portrait,personality,background,loyalty;
     bool admiral=false,dead=false,rebelled=false,defected=false;
     unsigned nativeId=0;
     int birth=0,death=0;
@@ -63,19 +63,27 @@ struct Leader {
 using Roster=std::map<string,Leader>;
 using Catalog=std::map<string,Fields>;
 enum class Op {
-    Definition,Death,Portrait,Traits,Rebel,Defect,
+    Definition,Death,Portrait,Traits,Rebel,Defect,Loyalty,
+    CreateArmy,TransferArmy,MovePop,ConvertType,ConvertCulture,ConvertReligion,
     Has,Exists,Appeared,Named
 };
 struct Action {const char* name; Op op; const char* label; const char* keys;};
-inline constexpr Action definition{"",Op::Definition,"","name type country portrait birth_date age death_date personality background prestige"};
+inline constexpr Action definition{"",Op::Definition,"","name type country portrait birth_date age death_date personality background prestige loyalty"};
 inline constexpr Action actions[]={
     {"set_leader_death_date",Op::Death,"设置死亡日期","death_date"},
     {"set_leader_portrait",Op::Portrait,"更换将领肖像","portrait"},
     {"set_leader_traits",Op::Traits,"调整将领特质","personality background"},
     {"rebel_leader",Op::Rebel,"将领叛变",""},
     {"defect_leader",Op::Defect,"将领投奔外国","target"},
-    {"has_historical_leader",Op::Has,"本国拥有将领","age max_age personality background type rebelled defected"},
-    {"historical_leader_exists",Op::Exists,"在世将领","country age max_age personality background type rebelled defected"},
+    {"set_leader_loyalty",Op::Loyalty,"设置将领效忠派系","loyalty"},
+    {"create_army",Op::CreateArmy,"组建陆军",""},
+    {"transfer_army",Op::TransferArmy,"陆军转移至",""},
+    {"move_pop",Op::MovePop,"人口迁往",""},
+    {"convert_pop_amount",Op::ConvertType,"人口转职为",""},
+    {"convert_pop_culture",Op::ConvertCulture,"人口文化转为",""},
+    {"convert_pop_religion",Op::ConvertReligion,"人口宗教转为",""},
+    {"has_historical_leader",Op::Has,"本国拥有将领","age max_age personality background type rebelled defected loyalty"},
+    {"historical_leader_exists",Op::Exists,"在世将领","country age max_age personality background type rebelled defected loyalty"},
     {"historical_leader_has_appeared",Op::Appeared,"将领曾登场",""},
     {"has_leader_named",Op::Named,"本国拥有将领","name"},
 };
@@ -116,7 +124,7 @@ inline bool validate(const Action& a,const Fields& f,string& error){
         if(key=="target" && v=="REB") return bad("target (use rebel_leader for REB)");
         if(key=="type" && v!="general" && v!="admiral") return bad(key);
         if((key=="rebelled" || key=="defected") && v!="yes" && v!="no") return bad(key);
-        if((key=="personality" || key=="background") && !cosmetic::validId(v)) return bad(key);
+        if((key=="personality" || key=="background" || key=="loyalty") && !cosmetic::validId(v)) return bad(key);
         if(key=="birth_date" && !date(v)) return bad(key);
         if(key=="death_date" && !date(v) && v!="none") return bad(key);
     }
@@ -124,7 +132,7 @@ inline bool validate(const Action& a,const Fields& f,string& error){
     if(a.op==Op::Traits){
         return f.contains("personality") || f.contains("background") || bad("trait");
     }
-    if(a.op==Op::Death || a.op==Op::Portrait || a.op==Op::Defect)
+    if(a.op==Op::Death || a.op==Op::Portrait || a.op==Op::Defect || a.op==Op::Loyalty)
         if(!f.contains(a.keys)) return bad(a.keys);
     return true;
 }
@@ -171,6 +179,7 @@ inline bool makeLeader(Leader& l,const Fields& f,string_view country,int day,str
     l.id=get(f,"id");l.owner=country;l.name=f.at("name");
     l.admiral=get(f,"type")=="admiral";
     l.portrait=get(f,"portrait");
+    l.loyalty=get(f,"loyalty");
     l.personality=get(f,"personality","no_personality");
     l.background=get(f,"background","no_background");
     l.birth=f.contains("birth_date")?date(f.at("birth_date")):day-365*integer(f,"age",30);
@@ -187,7 +196,7 @@ inline bool matches(const Leader& l,const Fields& f,int day){
         auto it=f.find(key);return it==f.end() || it->second==expected;
     };
     return eq("country",l.owner) && eq("type",l.admiral?"admiral":"general") &&
-        eq("personality",l.personality) && eq("background",l.background) &&
+        eq("personality",l.personality) && eq("background",l.background) && eq("loyalty",l.loyalty) &&
         eq("rebelled",l.rebelled?"yes":"no") && eq("defected",l.defected?"yes":"no");
 }
 // Apply to a copy. Commit only after the corresponding native operation succeeds.
@@ -202,6 +211,7 @@ inline bool change(Leader& l,Op op,const Fields& f,int day){
         break;
     }
     case Op::Portrait:l.portrait=f.at("portrait");break;
+    case Op::Loyalty:l.loyalty=f.at("loyalty");break;
     case Op::Traits:
         if(f.contains("personality")) l.personality=f.at("personality");
         if(f.contains("background")) l.background=f.at("background");

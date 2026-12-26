@@ -1,0 +1,165 @@
+scripted_gui = {
+    fra_tab = {
+        window_name = fra_tab
+        context_type = player_context
+        potential = { tag = FRA }
+        visible = { check_variable = { fra_open = 0 } }
+        effects = {
+            open_button_click = { set_variable = { fra_open = 1 } }
+        }
+    }
+
+    fra_council = {
+        window_name = fra_council
+        context_type = player_context
+        potential = { tag = FRA }
+        visible = { check_variable = { fra_open = 1 } }
+        dynamic_lists = {
+            project_grid = { array = projects value = v index = i entry_container = project_row }
+        }
+        properties = {
+            exercise_meter = { value = projects^num }
+            exercise_art = { frame = v }
+        }
+        triggers = {
+            empty_roster_visible = { check_variable = { projects^num = 0 } }
+            scroll_hint_visible = { check_variable = { projects^num > 3 } }
+            infantry_text_visible = { check_variable = { v = 1 } }
+            staff_text_visible = { check_variable = { v = 2 } }
+            combined_hint_visible = {
+                NOT = { is_in_array = { projects = 1 } is_in_array = { projects = 2 } }
+            }
+            combined_bonus_visible = {
+                is_in_array = { projects = 1 }
+                is_in_array = { projects = 2 }
+            }
+            full_hint_visible = { check_variable = { projects^num < 6 } }
+            full_bonus_visible = { check_variable = { projects^num = 6 } }
+            budget_visible = { check_variable = { fra_approved = 0 } }
+            approved_visible = { check_variable = { fra_approved = 1 } }
+            add_infantry_click_enabled = {
+                check_variable = { fra_approved = 0 }
+                check_variable = { projects^num < 6 }
+            }
+            add_staff_click_enabled = {
+                check_variable = { fra_approved = 0 }
+                check_variable = { projects^num < 6 }
+            }
+            remove_project_click_enabled = { check_variable = { fra_approved = 0 } }
+            submit_click_enabled = {
+                check_variable = { projects^num >= 2 }
+                check_variable = { money >= 1000 }
+                check_variable = { fra_approved = 0 }
+                NOT = { has_country_flag = athena_fra_manoeuvres }
+            }
+        }
+        effects = {
+            close_button_click = { set_variable = { fra_open = 0 } }
+            on_close = { set_variable = { fra_open = 0 } }
+            add_infantry_click = { add_to_array = { projects = 1 } }
+            add_staff_click = { add_to_array = { projects = 2 } }
+            remove_project_click = { remove_from_array = { array = projects index = i } }
+            submit_click = {
+                # A base exercise, a mixed programme and all six slots can earn 2 + 1 + 1.
+                set_variable = { fra_reward = 2 }
+                if = {
+                    limit = { is_in_array = { projects = 1 } is_in_array = { projects = 2 } }
+                    add_to_variable = { fra_reward = 1 }
+                }
+                if = {
+                    limit = { check_variable = { projects^num = 6 } }
+                    add_to_variable = { fra_reward = 1 }
+                }
+                if = {
+                    limit = { check_variable = { fra_reward = 2 } }
+                    native = { money = -1000 prestige = 2 set_country_flag = athena_fra_manoeuvres }
+                }
+                if = {
+                    limit = { check_variable = { fra_reward = 3 } }
+                    native = { money = -1000 prestige = 3 set_country_flag = athena_fra_manoeuvres }
+                }
+                if = {
+                    limit = { check_variable = { fra_reward = 4 } }
+                    native = { money = -1000 prestige = 4 set_country_flag = athena_fra_manoeuvres }
+                }
+                set_variable = { fra_approved = 1 }
+            }
+        }
+    }
+
+    rus_tab = {
+        window_name = rus_tab
+        context_type = player_context
+        potential = { tag = RUS }
+        visible = { check_variable = { rus_open = 0 } }
+        effects = {
+            open_button_click = {
+                if = {
+                    limit = { check_variable = { rus_plan = 0 } }
+                    set_variable = { rus_plan = 1 }
+                    set_variable = { rus_cost = 500 }
+                    set_variable = { rus_reward = 1 }
+                }
+                set_variable = { rus_open = 1 }
+            }
+        }
+    }
+
+    rus_council = {
+        window_name = rus_council
+        context_type = player_context
+        potential = { tag = RUS }
+        visible = { check_variable = { rus_open = 1 } }
+        triggers = {
+            near_mark_visible = { check_variable = { rus_plan = 1 } }
+            middle_mark_visible = { check_variable = { rus_plan = 2 } }
+            far_mark_visible = { check_variable = { rus_plan = 3 } }
+            station_middle_visible = { check_variable = { rus_plan >= 2 } }
+            station_far_visible = { check_variable = { rus_plan = 3 } }
+            budget_visible = { check_variable = { rus_approved = 0 } }
+            approved_visible = { check_variable = { rus_approved = 1 } }
+            select_near_click_enabled = { check_variable = { rus_approved = 0 } }
+            select_middle_click_enabled = { check_variable = { rus_approved = 0 } }
+            select_far_click_enabled = { check_variable = { rus_approved = 0 } }
+            submit_click_enabled = {
+                check_variable = { money >= rus_cost }
+                check_variable = { rus_approved = 0 }
+                NOT = { has_country_flag = athena_rus_survey }
+            }
+        }
+        effects = {
+            close_button_click = { set_variable = { rus_open = 0 } }
+            on_close = { set_variable = { rus_open = 0 } }
+            select_near_click = {
+                set_variable = { rus_plan = 1 }
+                set_variable = { rus_cost = 500 }
+                set_variable = { rus_reward = 1 }
+            }
+            select_middle_click = {
+                set_variable = { rus_plan = 2 }
+                set_variable = { rus_cost = 1000 }
+                set_variable = { rus_reward = 2 }
+            }
+            select_far_click = {
+                set_variable = { rus_plan = 3 }
+                set_variable = { rus_cost = 1800 }
+                set_variable = { rus_reward = 4 }
+            }
+            submit_click = {
+                if = {
+                    limit = { check_variable = { rus_plan = 1 } }
+                    native = { money = -500 prestige = 1 set_country_flag = athena_rus_survey }
+                }
+                if = {
+                    limit = { check_variable = { rus_plan = 2 } }
+                    native = { money = -1000 prestige = 2 set_country_flag = athena_rus_survey }
+                }
+                if = {
+                    limit = { check_variable = { rus_plan = 3 } }
+                    native = { money = -1800 prestige = 4 set_country_flag = athena_rus_survey }
+                }
+                set_variable = { rus_approved = 1 }
+            }
+        }
+    }
+}

@@ -120,7 +120,7 @@ void __fastcall readFieldHook(Ptr self,Ptr,Ptr node,unsigned key){
         auto field=key==0x3E7?string("death_date"):key==0x3ED?string("prestige"):lower(nodeString(node+0x24));
         if(field=="historical_id") field="id";
         else if(field!="birth_date" && field!="age" && field!="death_date" &&
-                field!="portrait" && field!="prestige"){
+                field!="portrait" && field!="prestige" && field!="loyalty"){
             native(self,node,key);
             return;
         }

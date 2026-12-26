@@ -1,4 +1,9 @@
 // Off-screen exercise of the real D3D9 painter. This test does not launch the game.
+#include "../src/sg_native.h"
+#include "../src/sg_player.h"
+#include "../src/sg_store.h"
+#include "../src/sg_runtime.h"
+#include "../src/historical_leaders.h"
 #include "../src/overlay.cpp"
 #include <cassert>
 #include <sstream>
@@ -23,17 +28,11 @@ fs::path asset(const Config& cfg,string_view path){
     assert(fs::is_regular_file(item));
     return item;
 }
-int run(){
+#include "sg_render.inl"
+int run(bool scriptedOnly){
     root=fs::absolute("qa");
-    fs::path mod=fs::absolute("../dist/mod/V2ExtendDemo");
-    std::ifstream events(mod/"events/v2extend.txt");
-    std::ostringstream source;
-    source<<events.rdbuf();
-    auto data=parse(source.str());
-    assert(data.events.size()==3);
     auto dx=LoadLibraryW(L"d3dx9_41.dll");
-    using Save=HRESULT(WINAPI*)(LPCWSTR,int,IDirect3DSurface9*,const PALETTEENTRY*,const RECT*);
-    auto save=(Save)GetProcAddress(dx,"D3DXSaveSurfaceToFileW");
+    auto save=(SaveSurface)GetProcAddress(dx,"D3DXSaveSurfaceToFileW");
     assert(save);
     HWND hwnd=CreateWindowW(L"STATIC",L"V2Extend test",WS_POPUP,0,0,1280,800,nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);
     assert(hwnd);
@@ -53,6 +52,14 @@ int run(){
     };
     draw();
     assert(ready);
+    testScriptedGUI(hwnd,dev.Get(),save,draw);
+    if(scriptedOnly){DestroyWindow(hwnd);return 0;}
+    fs::path mod=fs::absolute("../dist/mod/V2ExtendDemo");
+    std::ifstream events(mod/"events/v2extend.txt");
+    std::ostringstream source;
+    source<<events.rdbuf();
+    auto data=parse(source.str());
+    assert(data.events.size()==3);
     for(int id:{998872,998873}){
         Dialog d;
         d.owner=id;d.id=id;d.cfg={data.events.at(id),mod};
@@ -114,4 +121,4 @@ int run(){
     return 0;
 }
 }
-int main(){return v2::run();}
+int main(int argc,char** argv){return v2::run(argc>1 && std::string_view(argv[1])=="--scripted");}

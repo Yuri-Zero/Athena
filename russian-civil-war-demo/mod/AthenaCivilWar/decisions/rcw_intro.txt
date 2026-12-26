@@ -1,0 +1,39 @@
+political_decisions = {
+    rcw_telegraph = {
+        potential = {
+            tag = RUS
+            ai = no
+            NOT = { year = 1837 }
+            war = no
+            NOT = { exists = RUT }
+            NOT = { exists = BYE }
+            NOT = { has_country_flag = rcw_pending }
+            NOT = { has_global_flag = rcw_active }
+            NOT = { has_global_flag = rcw_done }
+        }
+        allow = {
+            owns = 343 controls = 343
+            owns = 354 controls = 354
+            owns = 706 controls = 706
+            owns = 718 controls = 718
+            owns = 958 controls = 958
+            owns = 968 controls = 968
+            owns = 978 controls = 978
+            owns = 979 controls = 979
+            owns = 1090 controls = 1090
+            owns = 994 controls = 994
+            owns = 981 controls = 981
+            owns = 1008 controls = 1008
+            owns = 977 controls = 977
+            owns = 1030 controls = 1030
+            owns = 1039 controls = 1039
+            owns = 1058 controls = 1058
+            owns = 1064 controls = 1064
+            owns = 1077 controls = 1077
+            owns = 1075 controls = 1075
+            owns = 2648 controls = 2648
+        }
+        effect = { set_country_flag = rcw_pending country_event = 987300 }
+        ai_will_do = { factor = 0 }
+    }
+}

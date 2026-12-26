@@ -2,9 +2,15 @@
 
 雅典娜（Athena）是为《维多利亚 2》Modder 开发的扩展平台，由鸽王尤里零借助 AI 开发。它通过 Athena 加载器在运行时加载原生插件，为游戏补充事件表现、文本、国家外观、将领和脚本效果等 Mod 接口，不需要改写 `v2game.exe` 或磁盘上的 Mod 脚本。
 
-> **当前版本：V2Extend 0.17.1（2026-12-24）**
+> **当前版本：V2Extend 0.22.0（2026-12-26）**
 >
-> 本版新增[历史将领与专属特质](#历史将领与专属特质)；运行时的国名、形容词、国旗和地图颜色统一由 [Cosmetic Tag](#cosmetic-tag-国家外观) 管理，并按真实国家 TAG 随存档保存。本次更新还包括地图国名即时刷新、历史剧本清理和地图字体缺字补充。
+> **[下载 Athena 主包](https://github.com/Yuri-Zero/Athena/releases/download/v0.22.0/Athena-1.0.zip)** · [v0.22.0 更新记录和附件](https://github.com/Yuri-Zero/Athena/releases/tag/v0.22.0) · [SHA-256 校验值](https://github.com/Yuri-Zero/Athena/releases/download/v0.22.0/SHA256SUMS.txt)
+>
+> 本版支持 [Scripted GUI 的 AI 按钮策略](#ai-按钮策略)。Modder 可指定允许 AI 执行的按钮、使用条件、相对权重和冷却天数。旧界面默认保持原有行为。
+>
+> V2Extend 0.21.0 增加[条件分支、事件目标和变量运算](#条件分支事件目标和变量运算)。事件和决议可以把国家、省份或 POP 保存为目标，计算数值，并将结果传给[军团与人口指令](#军团生成军队效忠与人口指令)。
+>
+> [Scripted GUI](#scripted-gui-国家专属界面) 可通过 `gui:` 与事件脚本共享当前国家的界面变量。
 >
 > **升级提醒：** V2Extend 0.16.0 已移除 `change_country_name` 和 `change_tag_flag` 两个旧脚本关键字，旧脚本请迁移到 Cosmetic Tag。0.15.0 的[旧存档](README-0.15.0.md)仍可读取并恢复其中的自定义国名与国旗。
 
@@ -12,6 +18,14 @@
 
 - [安装与启动](#安装与启动)
 - [更新速览](#更新速览)
+- [条件分支、事件目标和变量运算](#条件分支事件目标和变量运算)
+  - [`if` / `else_if` / `else`](#条件分支) · [`event_target` 事件目标](#事件目标) · [变量作用域](#变量作用域)
+  - [变量赋值与比较](#变量赋值与比较) · [变量运算指令](#变量运算指令) · [表达式与动态参数](#表达式与动态参数)
+- [军团生成、军队效忠与人口指令](#军团生成军队效忠与人口指令)
+  - [`create_army`](#create_army-组建军团) · [`set_leader_loyalty`](#set_leader_loyalty-设置效忠) · [`transfer_army`](#transfer_army-移交军团) · [POP 迁移与转化](#pop-迁移与转化)
+- [Scripted GUI 国家专属界面](#scripted-gui-国家专属界面)
+  - [窗口与按钮](#窗口与按钮的绑定规则) · [界面变量与事件变量](#界面变量与事件变量互通)
+  - [AI 按钮策略](#ai-按钮策略) · [动态权重与列表行](#动态权重与列表行) · [AI 条件排查](#ai-条件排查)
 - [历史将领与专属特质](#历史将领与专属特质)
 - [Cosmetic Tag 国家外观](#cosmetic-tag-国家外观)
 - [动态地名](#动态地名)
@@ -34,11 +48,13 @@
 
 - Windows 下 32 位的《维多利亚 2》3.04 汉化版。
 - 已核验的 `v2game.exe` 的 SHA-256 为 `27116AC6F1C9FD3B8D77EEE7B16A80E4B0BC0844681969AD6C674B8C8FF694B9`；其他版本会跳过扩展初始化。
-- 当前插件版本以 `V2Extend.log` 中的 `V2Extend 0.17.1 / 3.04 CN active` 为准。
+- 当前插件版本以 `V2Extend.log` 中的 `V2Extend 0.22.0 / 3.04 CN active` 为准。
 
 ### 安装
 
-完全退出游戏，将以下文件放到 `v2game.exe` 所在目录，保持目录结构不变：
+下载 [Athena-1.0.zip](https://github.com/Yuri-Zero/Athena/releases/download/v0.22.0/Athena-1.0.zip)。文件名中的 1.0 是加载器版本，包内插件为 V2Extend 0.22.0。GitHub 自动生成的 Source code 压缩包只含源码和资源，编译好的 DLL 在发布附件中。
+
+完全退出游戏，按以下目录结构将文件解压到 `v2game.exe` 所在目录。已安装 Athena 1.0 的用户可以先备份原插件，再单独替换 `Athena/plugins/V2Extend.dll`，保留原有的 `Athena.ini` 和 Mod。
 
 ```text
 Victoria 2/
@@ -80,8 +96,15 @@ Hello.dll=no
 
 ### 示例 Mod
 
+[本版发布页](https://github.com/Yuri-Zero/Athena/releases/tag/v0.22.0)提供前五项示例。标注“仅 Mod”的附件需要先安装主包。每个示例的启动方式和存档位置见对应说明。
+
 | 示例 | 内容 | 位置 |
 |---|---|---|
+| AI 按钮策略 | 同一组按钮由玩家手动选择，AI 按条件和权重选择 | [语法与文件](gui-ai-demo/README.md) · [仅 Mod](https://github.com/Yuri-Zero/Athena/releases/download/v0.22.0/Athena-GUI-AI-Demo.zip) |
+| 维也纳的机床订单 | 奥地利签约、存档后结算，向普鲁士付款并培训工人 | [演示说明](flow-demo/README.md) · [仅 Mod](https://github.com/Yuri-Zero/Athena/releases/download/v0.22.0/Athena-Flow-Demo.zip) |
+| 军团、内战与人口 | 组建志愿军团、俄军倒戈、奥地利人口转职与迁移 | [演示说明](campaign-demo/README.md) · [仅 Mod](https://github.com/Yuri-Zero/Athena/releases/download/v0.22.0/Athena-Campaign-Demo.zip) |
+| Scripted GUI 法俄示例 | 法国编排演习、俄国勘测路线，按 F7 打开国家专属界面 | [演示说明](scripted-gui-demo/README.md) · [完整包](https://github.com/Yuri-Zero/Athena/releases/download/v0.22.0/Athena-Scripted-GUI-Demo.zip) |
+| 末班电报 · 俄罗斯内战 | 在回合制军图上选择阵营、调配补给和移交省份 | [战役说明](russian-civil-war-demo/README.md) · [完整包](https://github.com/Yuri-Zero/Athena/releases/download/v0.22.0/Athena-Russian-Civil-War-Demo.zip) · [仅 Mod](https://github.com/Yuri-Zero/Athena/releases/download/v0.22.0/Athena-Russian-Civil-War-Demo-ModOnly.zip) |
 | V2Extend Demo | 超事件、视频、配音与界面样式 | [`dist/mod/V2ExtendDemo`](dist/mod/V2ExtendDemo/) |
 | Cosmetic Tag 演示 | 俄国的两套外观预设与三个决议 | [演示说明](cosmetic-tags-demo/README.md) |
 | 灰大衣归来 · 拿破仑 1836 | 法国召回拿破仑，附两项独有特质、原创肖像和回归事件 | [Mod 说明](napoleon-mod/README.md) |
@@ -90,10 +113,14 @@ Hello.dll=no
 
 ## 更新速览
 
-2026-12-24 的更新把 V2Extend 从 0.14.0 推进到 0.17.1：
+下表列出 V2Extend 从 0.15.0 到 0.22.0 的主要变化。
 
-| 版本 | 今日更新 |
+| 版本 | 主要变化 |
 |---|---|
+| **0.22.0** | [AI 按钮策略](#ai-按钮策略)允许 AI 按条件和权重执行本国按钮及动态列表行的效果，按国家保存冷却进度。 |
+| **0.21.0** | [条件分支和计算](docs/FLOW.md)支持嵌套 `if / else_if / else`、国家、省份和 POP 目标、变量存档，以及向国库、军团和人口指令传入计算结果。 |
+| **0.20.0** | [军团和人口](docs/CAMPAIGN.md)支持创建整支军团，按将领效忠或比例转移军队，按指定人数迁移、转职、改变文化或宗教。 |
+| **0.19.0** | [Scripted GUI](docs/SCRIPTED_GUI.md) 支持按国家显示窗口、按钮条件和效果、动态列表、决议页挂载及变量存档。 |
 | **0.17.1** | 新增 `common/leader_traits/*.txt`，可在独立文件中添加带战斗修正的性格和背景。详见[拿破仑 Mod](napoleon-mod/README.md)。 |
 | **0.17.0** | 新增历史将领与专属特质：可指定肖像、生日或年龄、死亡日期与初始威望，支持历史 ID、按名称/编号调整、叛变、投奔外国、条件查询与存档恢复；随机将领可排除专属特质。详见[历史将领与专属特质](#历史将领与专属特质)。 |
 | **0.16.1** | 修复应用、切换或清除外观后地图国名大字未立即刷新的问题；读档后再选历史剧本会恢复剧本默认外观；为 Cosmetic Tag 使用的已知地图字体补充缺失汉字字形。 |
@@ -102,12 +129,417 @@ Hello.dll=no
 
 0.15.0 的 `change_country_name` / `change_tag_flag` 写法已由 0.16.0 起移除。迁移时把原来的文本和旗图放进同一预设的 `name`、`flag` 字段，在事件或决议中改用 `set_cosmetic_tag`；原来用 `""` 恢复默认的写法改用 `drop_cosmetic_tag = yes`。具体见 [Cosmetic Tag：旧脚本与存档](#旧脚本与存档)。
 
+## 条件分支、事件目标和变量运算
+
+V2Extend 0.21.0 起可在 `events/*.txt`、`decisions/*.txt` 和 `common/on_actions.txt` 中使用以下语法。各文件仍遵循原版的脚本结构。下文的 `...` 表示省略的脚本内容，编写时请换成实际条件或效果。
+
+| 指令类别 | 书写位置 | 返回或执行内容 |
+|---|---|---|
+| 条件 | 事件的 `trigger`、决议的 `potential` 和 `allow`、分支的 `limit` | 判断是否成立，如 `has_variable = x` |
+| 效果 | 事件的 `immediate` 和 `option`、决议的 `effect` 等效果块 | 按书写顺序执行，如 `set_variable = { x = 1 }` |
+| 目标作用域 | 条件块或效果块 | 在指定对象上判断条件或执行效果，结束后返回外层作用域 |
+
+变量名和事件目标名区分大小写，长度为 1 至 80 个字符，首字符用英文字母或下划线，其余字符还可用数字。
+
+### 条件分支
+
+**效果**　`if` 开始一组分支，后面可连续接任意个 `else_if` 和最多一个 `else`。
+
+```txt
+if = {
+    limit = { check_variable = { x >= 80 } }
+    set_variable = { level = 2 }
+}
+else_if = {
+    limit = { check_variable = { x >= 50 } }
+    set_variable = { level = 1 }
+}
+else = {
+    set_variable = { level = 0 }
+}
+```
+
+- `if` 和 `else_if` 的第一项必须是非空的 `limit = { 条件 }`，后面直接写效果。`elseif` 是 `else_if` 的别名。`else` 只写效果。
+- `limit` 中同级条件默认要求全部成立，可混用原版条件、`AND`、`OR`、`NOT` 和扩展条件。
+- 从上往下判断，只执行第一个条件成立的分支。全部不成立时执行 `else`，省略 `else` 则继续下一条指令。效果块内可嵌套另一组分支。两个独立的 `if` 会分别判断。
+
+### 事件目标
+
+**支持对象**　国家、省份、POP。保存命令记录当前对象，普通目标的名称归根作用域（ROOT）管理。相同 ROOT 的后续事件可以复用该名称，换一个 ROOT 则有独立的同名目标。全局目标由本局所有 ROOT 共享。
+
+| 用途 | 普通目标 | 全局目标 |
+|---|---|---|
+| 效果 · 保存或覆盖 | `save_event_target_as = ref` | `save_global_event_target_as = ref` |
+| 条件 · 目标仍能定位 | `has_event_target = ref` | `has_global_event_target = ref` |
+| 条件 · 当前对象就是该目标 | `is_event_target = ref` | `is_global_event_target = ref` |
+| 作用域 · 切换到目标 | `event_target:ref = { ... }` | `global_event_target:ref = { ... }` |
+| 效果 · 解除名称绑定 | `clear_event_target = ref` | `clear_global_event_target = ref` |
+
+```txt
+PRU = { save_event_target_as = ref }
+619 = { save_global_event_target_as = city }
+
+if = {
+    limit = { event_target:ref = { tag = PRU } }
+    event_target:ref = { set_variable = { score = 10 } }
+}
+clear_event_target = ref
+clear_global_event_target = city
+```
+
+两类目标均随存档保存。重复保存同名目标会覆盖旧绑定，清除绑定会保留对象及其变量。国家按 TAG 定位，省份按省份编号定位，POP 按所在省份和 POP 编号定位。要求国家仍有领土时另加 `exists = PRU`。POP 合并、迁移或消失后可能无法定位。
+
+目标失效时，目标条件返回假，目标效果跳过，引用该目标变量的算式求值失败。
+
+### 变量作用域
+
+变量存储数值。未定义的普通变量在运算中按 0 读取，赋值为 0 的变量仍满足 `has_variable`。
+
+| 引用写法 | 读写位置 |
+|---|---|
+| `x`、`var:x`、`?x` | 当前国家、省份或 POP 的变量 |
+| `root:x` | 根对象的变量，进入其他目标后仍指向原来的 ROOT |
+| `global:x` | 全局共享变量 |
+| `event_target:ref.x`、`global_event_target:ref.x` | 目标对象自己的变量。目标名和变量名之间用英文句点 |
+| `native:x` | 当前国家的原版 `which = x` 变量 |
+| `gui:x` | 当前国家的 Scripted GUI 整数变量，写入小数前需取整 |
+
+```txt
+set_variable = { x = 10 }
+set_variable = { global:factor = 1.5 }
+PRU = { set_variable = { y = "root:x * global:factor" } }
+```
+
+`game:` 前缀提供只读数值，可写在表达式和比较条件中。
+
+| 可用作用域 | 只读数值 |
+|---|---|
+| 任意 | `game:year` 年、`game:month` 月、`game:day` 当月日期 |
+| 国家 | `game:treasury` 国库、`game:research_points` 研究点、`game:leaders` 将领数、`game:capital` 首都省份编号 |
+| 省份或 POP | `game:province_id` 当前省份编号 |
+| POP | `game:pop_size` 当前群体人数 |
+
+### 变量赋值与比较
+
+| 类别 | 短写 | 完整写法 |
+|---|---|---|
+| 效果 · 赋值 | `set_variable = { x = 5 }` | `set_variable = { var = x value = 5 }` |
+| 效果 · 计算后赋值 | `set_variable = { y = "x * 2" }` | `calculate_variable = { var = y expression = "x * 2" }` |
+| 条件 · 已定义 | `has_variable = x` | `has_variable = { var = x }` |
+| 条件 · 比较 | `check_variable = { x >= 5 }` | `check_variable = { var = x op = ge value = 5 }` |
+| 效果 · 删除 | `clear_variable = x` | `clear_variable = { var = x }` |
+| 效果 · 写入日志 | `log_variable = x` | `log_variable = { var = x }` |
+
+`check_variable` 的两种写法都支持比较变量或表达式。完整写法省略 `op` 时按相等判断。
+
+| 比较 | 相等 | 不等 | 大于 | 大于等于 | 小于 | 小于等于 |
+|---|---|---|---|---|---|---|
+| 符号 | `=` 或 `==` | `!=` | `>` | `>=` | `<` | `<=` |
+| `op` 值 | `eq` | `ne` | `gt` | `ge` | `lt` | `le` |
+
+**原版兼容**　`set_variable`、`change_variable`、`check_variable` 使用 `which` 和数字 `value` 时，沿用原版变量、比较语义和存档格式。新运算可通过 `native:x` 访问同一变量。原版变量只能赋 0 重置，不能用 `clear_variable` 删除。
+
+```txt
+set_variable = { which = x value = 5 }
+multiply_variable = { native:x = 3 }
+set_variable = { y = "native:x + 1" }
+```
+
+### 变量运算指令
+
+下列均为**效果**，计算结果写回左侧变量。表中各行独立，`x` 表示原值。二元运算也可用 `{ var = x value = 2 }`，右侧可换成变量或带引号的算式。
+
+| 语法 | 写回的值 |
+|---|---|
+| `add_to_variable = { x = 2 }` 或 `change_variable = { x = 2 }` | `x + 2` |
+| `subtract_from_variable = { x = 2 }` | `x - 2` |
+| `multiply_variable = { x = 2 }` | `x * 2` |
+| `divide_variable = { x = 2 }` | `x / 2` |
+| `modulo_variable = { x = 2 }` | `x % 2` |
+| `power_variable = { x = 2 }` | `pow(x, 2)`，指数为 0 至 63 的整数 |
+| `min_variable = { x = 100 }` | `min(x, 100)`，取较小值 |
+| `max_variable = { x = 0 }` | `max(x, 0)`，取较大值 |
+| `clamp_variable = { var = x min = 0 max = 100 }` | `clamp(x, 0, 100)`，限制在闭区间内 |
+| `abs_variable = x` | `abs(x)`，绝对值 |
+| `sqrt_variable = x` | `sqrt(x)`，非负数的平方根 |
+| `floor_variable = x` | `floor(x)`，向下取整 |
+| `ceil_variable = x` | `ceil(x)`，向上取整 |
+| `round_variable = x` | `round(x)`，四舍五入，如 `round(-1.5)` 得 −2 |
+
+### 表达式与动态参数
+
+```txt
+calculate_variable = { var = bonus expression = "round(clamp((x + 5) * 1.2, 0, 100))" }
+money = var:bonus
+```
+
+- **表达式**用英文双引号包裹。先算括号、函数和一元正负号，再算 `* / %`，最后算 `+ -`，同级二元运算从左向右执行。上表中的函数均可嵌套。单个表达式最多 512 字节，解析嵌套深度上限为 32。
+- **精度**为千分之一，扩展变量范围为 −1,000,000,000 至 1,000,000,000。输入最多三位小数，乘除每步都向零截断至三位，因此 `1 / 3 * 3` 得 0.999。原版变量和下列国家数值效果的范围为 −2,147,483.648 至 2,147,483.647。
+- **错误处理**　除零、模零、数值溢出、负数开方或下限高于上限时，本次写入跳过，旧值保留。条件求值失败时返回假。已执行的效果不会自动撤销。在 `V2Extend.log` 中搜索 `flow:` 可查看报错和 `log_variable` 输出。
+
+**传参规则**　先把公式结果写入变量，再将带前缀的引用传给下列参数。当前作用域用 `var:x`，其他作用域用 `root:x`、`global:x` 等。对象参数直接写 `event_target:ref` 或 `global_event_target:ref`。
+
+| 效果 | 可传入的动态参数 |
+|---|---|
+| `money`、`prestige`、`research_points`、`leadership`、`plurality`、`badboy` | 国家作用域下的数值，如 `prestige = var:bonus` |
+| `create_army` | `province`、`strength`、`units` 下各兵种的团数 |
+| `transfer_army` | 接收国 `target`、`percentage`、筛选中的 `province` |
+| `move_pop` | 来源省 `province`、目的省 `target`、`amount` 或 `percentage` |
+| `convert_pop_amount`、`convert_pop_culture`、`convert_pop_religion` | 来源省 `province`、`amount` 或 `percentage` |
+
+人数和团数必须为整数。兵种、职业、文化、宗教、将领 ID 等仍填写相应的脚本标识符。变量和目标随 `.v2` 存档保存，处理存档时请保留 `# athena_flow_v1` 注释。更多作用域和兼容规则见[脚本手册](docs/FLOW.md)。
+
+## 军团生成、军队效忠与人口指令
+
+V2Extend 0.20.0 起支持以下指令。效果写在事件的 `immediate`、`option` 或决议的 `effect` 中。0.21.0 起，部分字段可使用[动态参数](#表达式与动态参数)。`transfer_army` 和人口指令中的 `limit` 仅接受各自列出的筛选字段。需要判断国家条件或变量时，在指令外层使用 `if`。
+
+### create_army 组建军团
+
+**国家效果**　每次创建一支陆军军团。最简写法为 `create_army = { units = { infantry = 1 } }`。
+
+```txt
+create_army = {
+    name = "First Corps"
+    province = capital
+    strength = 3000
+    units = { infantry = 5 artillery = 4 hussar = 1 }
+}
+```
+
+| 字段 | 类型与默认值 | 规则 |
+|---|---|---|
+| `units` | 至少一项兵种与团数 | `兵种键名 = 正整数`，总数 1 至 100 团。仅接受已加载的陆军兵种，每种写一次 |
+| `strength` | 整数，默认 3000 | 每团初始人数，范围 1 至 100000。别名 `unit_value` |
+| `province` | 省份编号，默认 `capital` | 必须属于当前国家。别名 `location` |
+| `name` | 可选字符串 | 省略时由游戏命名 |
+| `leader` | 可选历史将领 ID | 必须是在本国服役且空闲的在世陆军将领。指定将领不可用时整条效果跳过 |
+
+兵种也可直接写在外层，如 `create_army = { infantry = 3 artillery = 2 unit_value = 1500 }`。初始总人数等于各兵种团数之和乘以 `strength`。生成部队不会自动扣减当地士兵 POP。
+
+### set_leader_loyalty 设置效忠
+
+**国家效果**　`loyalty` 是 Mod 自定义的派系 ID，区分大小写。可在历史将领预设或 `define_general`、`define_admiral` 中直接指定。游戏不会根据意识形态自动分配标签。
+
+```txt
+set_leader_loyalty = { id = officer_a loyalty = socialist }
+```
+
+`loyalty` 必填。定位将领时，从 `id = officer_a`（历史 ID）、`name = "A. Smith"`（唯一完整姓名）、`leader_id = 123`（原版数字编号）中选一项。
+
+| 条件语法 | 判断范围 |
+|---|---|
+| `has_historical_leader = { id = officer_a loyalty = socialist }` | 当前国家是否拥有这名在世且符合效忠条件的将领 |
+| `historical_leader_exists = { id = officer_a loyalty = socialist }` | 在所有国家中查找这名在世将领，可另加 `country = RUS` 限定归属 |
+
+### transfer_army 移交军团
+
+**国家效果**　从当前国家筛选陆军，将符合条件的整支军团及随军将领原地移交给目标国家。
+
+```txt
+transfer_army = {
+    target = PRU
+    percentage = 0.4
+    limit = { province = 619 leader_loyalty = socialist }
+}
+```
+
+| 字段 | 必填性与含义 |
+|---|---|
+| `target` | 必填。另一现存国家的 TAG 或国家目标。接收国须拥有有效首都，不能填 `REB` |
+| `percentage` | 可选，默认 1。取值 0 至 1，最多三位小数，按符合条件的**军团数**计算 |
+| `limit` | 可选。省略时纳入所有可移交的陆军。以下筛选字段可组合，须同时满足 |
+| `limit` 内的 `province` | 军团当前驻扎的省份编号或 `capital` |
+| `limit` 内的 `leader_loyalty` | 指挥官的派系 ID。未设置效忠的将领不会命中 |
+| `limit` 内的 `leader_id` | 指挥官的**历史 ID**，如 `officer_a`。注意与 `set_leader_loyalty` 中的原版数字编号区分 |
+
+按军团 ID 升序排列后，移交数量为合格军团数乘比例并四舍五入。海军、交战或运输中的军团等不参与移交。领土变更和宣战须另写效果。只调动将领并保留原军团时用 [`defect_leader`](#修改当前国家的将领)。
+
+### POP 迁移与转化
+
+**国家、省份或 POP 效果**　四条指令使用相同的筛选和数量字段。`target` 必填，别名为 `to`。下表每行都可以单独用在省份作用域中。
+
+| 指令 | 最小写法 | `target` 的类型 |
+|---|---|---|
+| 迁移 | `move_pop = { target = 612 amount = 100 }` | 另一个有归属国的省份编号 |
+| 转职 | `convert_pop_amount = { target = craftsmen amount = 100 }` | 职业键名 |
+| 改变文化 | `convert_pop_culture = { target = french amount = 100 }` | 文化键名 |
+| 改变宗教 | `convert_pop_religion = { target = protestant amount = 100 }` | 宗教键名 |
+
+```txt
+convert_pop_amount = {
+    province = 619
+    limit = { type = artisans culture = south_german religion = catholic }
+    target = craftsmen
+    amount = 1500
+}
+```
+
+| 公共字段 | 规则 |
+|---|---|
+| `province` | 来源省份。国家作用域中填写省份编号或 `capital`，省份或 POP 作用域中可省略。`move_pop` 也接受 `from` |
+| `limit` | 可选。用 `type`、`culture`、`religion` 筛选原职业、原文化、原宗教，未写的项不限 |
+| `amount` | 正整数。本次最多处理的人数，符合条件的人数不足时按实际人数处理 |
+| `percentage` | 0 至 1，最多三位小数。按符合条件的总人数乘比例并四舍五入 |
+
+**`amount` 和 `percentage` 必须且只能填一项。** 对省份执行时，所有符合条件的 POP 共用本次数量。在具体 POP 作用域中只处理当前群体，放入 `any_pop` 会对每个群体分别计算。若只允许修改本国省份，应在外层先检查 `owns = 619` 等条件。原版的 `move_pop = 612` 标量写法仍走游戏原有逻辑。
+
+执行结果可在 `V2Extend.log` 中搜索 `campaign:`。军团转移记录中的 `eligible` 和 `moved` 是合格与实际移交的军团数，人口记录中的 `changed` 是实际处理人数。更多筛选与合并规则见[军团和人口手册](docs/CAMPAIGN.md)。
+
+## Scripted GUI 国家专属界面
+
+布局与逻辑分文件定义，均使用 UTF-8。通过控件的 `name` 关联对应的条件和效果。
+
+| 文件 | 语法 | 用途 |
+|---|---|---|
+| `interface/sg_*.gui` | `guiTypes = { containerWindowType = { name = panel ... } }` | 声明窗口、位置、大小和子控件 |
+| `common/scripted_guis/*.txt` | `scripted_gui = { panel_logic = { window_name = panel ... } }` | `window_name` 须与窗口的 `name` 一致，`potential` 限制可用国家 |
+
+若按钮定义为 `buttonType = { name = apply ... }`，在对应的窗口逻辑内写入以下两个块。
+
+```txt
+triggers = {
+    apply_click_enabled = { check_variable = { points >= 1 } }
+}
+effects = {
+    apply_click = {
+        native = { set_variable = { score = gui:points } }
+    }
+}
+```
+
+`按钮名_click_enabled` 控制按钮是否可用，`按钮名_click` 定义点击效果。外层 `points` 是界面变量，可在文本中写 `[?points]` 显示。V2Extend 0.21.0 起，在 `native` 块内用 `gui:points` 读取同一整数，将其写入当前国家的事件变量 `score`。
+
+界面变量和数组按国家存档。玩家通过窗口操作，AI 通过下方的策略定义执行。控件、数组、动态列表和决议页语法见[网页版手册](dist/SCRIPTED_GUI.html)和 [Markdown 手册](docs/SCRIPTED_GUI.md)。
+
+### 窗口与按钮的绑定规则
+
+窗口逻辑的 ID、布局中的窗口名、按钮名各有用途。以 `scripted_gui = { policy = { window_name = panel ... } }` 为例，`policy` 用来标识这组逻辑和它的 AI 冷却记录，`panel` 对应布局中 `containerWindowType` 的 `name`。动作名的前缀取自按钮本身的 `name`。
+
+| 书写位置 | 字段 | 作用 |
+|---|---|---|
+| 窗口逻辑 | `potential = { tag = FRA }` | 指定哪些国家可使用这组逻辑 |
+| 窗口逻辑 | `visible = { has_variable = unlocked }` | 条件不成立时隐藏整个窗口，同时阻止该窗口的 AI 动作 |
+| 窗口逻辑 | `initially_visible = no` | 初次进入游戏时收起窗口。AI 仍可按策略执行 |
+| `triggers` | `apply_visible = { ... }` | 控制 `apply` 控件是否出现 |
+| `triggers` | `apply_click_enabled = { ... }` | 控制按钮是否可用。可见但不可用的按钮也不能被 AI 选择 |
+| `effects` | `apply_click = { ... }` | 定义左键动作。玩家与 AI 执行同一个效果块 |
+| `effects` | `apply_right_click = { ... }` | 单独定义右键动作。AI 需要在 `ai` 中单独列出这个动作名 |
+
+可组合 `alt`、`ctrl`、`shift`、`right`，例如 `apply_ctrl_right_click`。若已定义通用的 `apply_click_enabled`，它优先于组合键的专用启用条件。如果左键和右键都需要各自独立的启用条件，可将两个动作拆成两个按钮。
+
+### 界面变量与事件变量互通
+
+同一国家可以同时拥有同名的界面变量和事件变量。读取时先看脚本所在的位置。
+
+| 所在位置 | 读取界面变量 `points` | 读取事件变量 `points` |
+|---|---|---|
+| 布局文本 | `text = "点数 [?points]"` | 先将值写入界面变量，再用文本引用 |
+| GUI 条件 | `check_variable = { points >= 1 }` | `native = { check_variable = { points >= 1 } }` |
+| 事件、决议或 `native` 内 | `gui:points` | `var:points` |
+
+界面变量只存整数。要把带小数的事件变量传给界面，可在事件效果中写 `set_variable = { gui:points = "floor(points)" }`。反向写入时用 `set_variable = { points = gui:points }`。当变量未定义时，读取到的 0 和已赋值的 0 数值相同，可用 `has_variable` 检查是否已定义。
+
+### AI 按钮策略
+
+V2Extend 0.22.0 起，在 `common/scripted_guis/*.txt` 的单个窗口逻辑内添加 `ai`，与 `window_name`、`triggers`、`effects` 同级。**默认关闭**。只有列入 `ai` 的点击动作才允许 AI 执行，玩家继续使用原来的按钮。修改 AI 配置后请完全退出并重启游戏。
+
+```txt
+ai = {
+    cooldown_days = 30
+    trigger = { check_variable = { money >= 100 } }
+
+    invest_click = {
+        weight = 3
+        trigger = { war = no }
+    }
+    reserve_click = { weight = 1 }
+}
+```
+
+| 字段 | 写法与含义 |
+|---|---|
+| `ai` 内的 `trigger` | 可选。整个窗口共用的额外条件，使用 Scripted GUI 条件语法 |
+| `cooldown_days` | 可选，1 至 365000 的整数。省略时，每个 AI 国家在该窗口逻辑中整局最多成功选择一次。填写时，同一窗口的所有动作共用冷却 |
+| `invest_click` 等 | 名称须对应 `effects` 中已定义的按钮动作。可指定 `_right_click`、`_ctrl_click` 等已有动作。不能指定 `on_close` |
+| 动作内的 `trigger` | 可选，只对该动作追加条件。原有按钮的显示和启用条件仍须满足 |
+| `weight` | 每个动作必填。使用 0 至 1000000000 的整数或 `var:变量名`。缺失的变量、零值和负的变量值都不参与选择 |
+| `grid` | 动态列表按钮必填，写 `dynamic_lists` 中的网格名。静态按钮省略。当前支持 `change_scope = no` 的列表 |
+
+两个动作均可用时，上面的权重使投资和储备的选择概率分别为 75% 和 25%。如果战时只有储备符合条件，AI 只会选储备。若所有权重都为 0 或条件均不满足，本次不执行，也不开始冷却。权重只在同一窗口的候选动作之间比较。
+
+**执行时机**　游戏检查 AI 政治决议时，Athena 对每个已配置的窗口逻辑至多选择一个动作。冷却天数是最短间隔，实际执行日期取决于原版检查时机。按国家 TAG 和窗口逻辑 ID 保存上次成功日期，存读档不重置。选择过程使用国家、逻辑 ID 和游戏日期，同一天重复检查不会重新抽签。
+
+**作用域**　AI 在自己的国家执行现有 `effects`，复用 `potential`、`visible`、父窗口和控件的可见条件、`按钮名_click_enabled`。无需打开窗口、切换面板或滚动列表。脚本含 `ai = no` 的限制仍有效。已有的 `native` 效果也会执行，请将资金、目标和一次性标志等检查写在效果之前。已执行的原版效果不会自动回滚。
+
+在 `V2Extend.log` 中搜索 `scripted_gui: AI`，可看到启用的窗口数量和实际执行的国家、动作、日期编号及行号。静态按钮的 `row=-1`，列表行号从 0 开始。已验证 3.04 汉化版单机，未验证多人同步。
+
+### 动态权重与列表行
+
+**权重从哪里读**　`weight = var:priority` 先查当前计算中的临时变量，再查本国的界面变量。要根据游戏状态计算权重，可在该动作的 `trigger` 内写 `set_temp_variable`。下面的片段放在 `ai` 块内，要求 `effects` 已定义 `reserve_click`。
+
+```txt
+reserve_click = {
+    trigger = {
+        set_temp_variable = { priority = 1 }
+        if = {
+            limit = { check_variable = { money < 500 } }
+            set_temp_variable = { priority = 4 }
+        }
+    }
+    weight = var:priority
+}
+```
+
+这段逻辑把国库不足 500 时的储备权重从 1 提高到 4。若另一个合格动作权重为 3，储备的选择概率就从 1/4 变为 4/7。为权重计算定义的临时变量仅在该动作的筛选中有效。
+
+**让每一行独立参与选择**　在窗口逻辑中用 `dynamic_lists` 将网格绑定到数组。下例要求布局中有 `projects` 网格和 `project_row` 行模板，模板里有一个名叫 `pick` 的按钮。数组 `costs` 存放正整数费用。
+
+```txt
+dynamic_lists = {
+    projects = {
+        array = costs
+        entry_container = project_row
+        index = row_index
+        value = row_cost
+        change_scope = no
+    }
+}
+triggers = {
+    pick_click_enabled = {
+        check_variable = { row_cost > 0 }
+        check_variable = { money >= row_cost }
+    }
+}
+effects = {
+    pick_click = {
+        set_variable = { selected_cost = row_cost }
+        remove_from_array = { array = costs index = row_index }
+    }
+}
+ai = {
+    cooldown_days = 30
+    pick_click = { grid = projects weight = 1 }
+}
+```
+
+`row_index` 从 0 开始，`row_cost` 是这一行的数组值。每个合格行各有一份权重，例如三行均符合条件、另有一个权重为 1 的普通按钮时，四个候选项各占 1/4。示例只记录所选费用并删除该行。若要实际扣款，需另写国家效果。
+
+### AI 条件排查
+
+| 现象 | 检查项 |
+|---|---|
+| 玩家能点，AI 从未执行 | 确认 `ai` 与 `effects` 同级，动作名完全一致，且没有 `ai = no`、国家标签或父窗口条件排除该国 |
+| AI 只执行一次 | 省略 `cooldown_days` 时每国每个窗口逻辑只执行一次。需要反复选择时指定正整数天数 |
+| 动态权重总是 0 | 确认所引用的是 GUI 变量或临时变量。事件变量应先通过 `gui:` 写入本国界面变量 |
+| 列表动作没有候选行 | 核对 `grid`、数组和行模板名。检查数组是否为空、行按钮是否启用，以及 `change_scope` 是否为 `no` |
+| 改动后仍执行旧规则 | 完全退出游戏后重新启动。查看 `V2Extend.log` 中的 `scripted_gui:` 记录，检查文件名、行号及无法绑定的动作 |
+
 ## 历史将领与专属特质
 
 V2Extend 0.17.0 扩展了原版的 `define_general` 和 `define_admiral`：
 
 - 任命时可以直接填写 `portrait`、`birth_date` 或 `age`、`death_date` 和 `prestige`；
-- 其中被指定了death_date的将领不会随机死亡
+- 指定 `death_date` 后，将领在该日期前不会随机死亡。
 - 可以用 `historical_id` 复用历史人物预设，或让姓名、军种和登场国家唯一匹配的旧脚本自动关联；
 - 开局已有、原版事件任命或随机提拔的将领，都能按历史 ID、完整姓名或原版编号调整特质、更换肖像、改定死亡日期，或叛变、投奔外国；
 - 专属特质可以排除在随机招募池之外，但仍能由预设或事件明确授予。
@@ -158,7 +590,7 @@ define_general = { historical_id = RUS_ORLOV }
 define_admiral = { historical_id = RUS_SOKOLOV }
 ```
 
-- 预设可使用的字段：`name`（必填）、`country`、`type`（`general` 为陆军，`admiral` 为海军，默认 `general`）、`portrait`、`birth_date` 或 `age`（二选一）、`death_date`（可写 `none`）、`personality`、`background`、`prestige`。
+- 预设可使用的字段：`name`（必填）、`country`、`type`（`general` 为陆军，`admiral` 为海军，默认 `general`）、`portrait`、`birth_date` 或 `age`（二选一）、`death_date`（可写 `none`）、`personality`、`background`、`prestige`、`loyalty`（0.20.0 起）。
 - `historical_id` 即 `common/historical_leaders/*.txt` 中预设的名字，区分大小写，长度为 1 至 96 个字符，可使用英文字母、数字、下划线、连字符和点；同一 ID 在每局游戏中只能登场一次。
 - 不写 `historical_id` 时，只有姓名、军种和登场国家恰好匹配一份预设才会自动关联。同名或同条件有多个预设时请显式填写 `historical_id`；找不到匹配时保持原版任命行为。
 - 在 `define_general` / `define_admiral` 块中明确写出的字段会覆盖预设字段；也可以完全不使用预设，直接填写肖像、`birth_date` 或 `age`、`death_date`、`prestige`。历史人物预设省略生日和年龄时按登场日 30 岁计算。
@@ -166,19 +598,20 @@ define_admiral = { historical_id = RUS_SOKOLOV }
 
 ### 修改当前国家的将领
 
-以下五条效果共用同一种查找方式：在效果所在的国家作用域中，从 `id`（历史 ID）、`name`（完整姓名）或 `leader_id`（当前存档里的原版编号）中**选一个**指定目标。`leader_id` 会随存档变化，示例中的 `123` 为占位值，使用时请换成实际编号。
+下列效果在当前国家中查找将领。请从 `id`（历史 ID）、`name`（完整姓名）或 `leader_id`（当前存档里的原版编号）中**选一个**指定目标。`leader_id` 会随存档变化，示例中的 `123` 为占位值，使用时请换成实际编号。
 
 | 效果 | 示例 | 说明 |
 |---|---|---|
+| 修改效忠 | `set_leader_loyalty = { id = RUS_ORLOV loyalty = loyalist }` | 设置[效忠派系](#set_leader_loyalty-设置效忠)，可用于军团筛选。 |
 | 调整特质 | `set_leader_traits = { id = RUS_ORLOV background = innovative_tactician }` | 至少填写 `personality` 或 `background` 之一，未填写的槽保持原状。`no_personality` / `no_background` 恢复该槽的默认项。 |
 | 更换肖像 | `set_leader_portrait = { name = "Prince Vasilchikov" portrait = russian_general_2 }` | 可使用原版肖像名，或 `gfx/interface/leaders/` 下的自定义 DDS 路径（可省略该前缀与扩展名）。文件缺失、越界或 DDS 无效时原图不变。 |
 | 改定死亡日期 | `set_leader_death_date = { leader_id = 123 death_date = 1840.7.1 }` | 指定日期前阻止原版随机死亡，到期时移除将领；写 `none` 取消指定日期及保护。指定今天或过去的日期会立即生效；早于出生日期的值无效。 |
 | 叛变 | `rebel_leader = { name = "Ivan Paskevich" }` | 将领转入叛军 `REB`。也可简写为 `rebel_leader = RUS_ORLOV` 或使用 `leader_id`。 |
 | 投奔外国 | `defect_leader = { id = RUS_SOKOLOV target = FRA }` | 转到 `target` 指定的另一国家；转入 `REB` 请使用 `rebel_leader`。 |
 
-将领转移时会卸任原部队的指挥职务，**部队仍属于原国家**。已关联的历史 ID 和人物经历会保留；之后再调整其肖像或特质时，要在其新归属国的国家作用域中执行。
+使用 `rebel_leader` 或 `defect_leader` 时，将领会卸任原部队的指挥职务，**部队仍属于原国家**。要让将领带队投奔另一国，见[`transfer_army`](#transfer_army-移交军团)。历史 ID 和人物经历会保留。此后修改该将领的肖像或特质时，请在新归属国的作用域中执行。
 
-按姓名查找会忽略首尾空格和制表符，中间的空格及拼写必须与游戏内完整姓名一致。`set_leader_traits`、`set_leader_portrait`、`set_leader_death_date`、`rebel_leader`、`defect_leader` 遇到重名时不执行；`kill_leader_name` 遇到重名时处理名单中的第一位。要区分重名，请使用 `leader_id` 或 `historical_id`。
+按姓名查找会忽略首尾空格和制表符，中间的空格及拼写必须与游戏内完整姓名一致。`set_leader_traits`、`set_leader_portrait`、`set_leader_death_date`、`set_leader_loyalty`、`rebel_leader`、`defect_leader` 遇到重名时不执行；`kill_leader_name` 遇到重名时处理名单中的第一位。要区分同名将领，请在上表的修改效果中使用 `id` 或 `leader_id`。
 
 ### 条件查询
 
@@ -189,7 +622,7 @@ define_admiral = { historical_id = RUS_SOKOLOV }
 | `historical_leader_exists = RUS_SOKOLOV` | 全局查询这名历史将领是否仍在世；可在块内用 `country` 限定当前归属。 |
 | `historical_leader_has_appeared = RUS_ORLOV` | 这局游戏中是否曾登场，包括已经死亡、叛变或投奔外国的人物；只接受历史 ID。 |
 
-`has_historical_leader` 和 `historical_leader_exists` 也支持块形式，块内条件需要同时满足。`age` 和 `max_age` 是包含边界的年龄下限与上限；还可用 `type`、`personality`、`background` 精确匹配，或用 `rebelled = yes/no`、`defected = yes/no` 检查是否有过加入叛军或投奔他国经历
+`has_historical_leader` 和 `historical_leader_exists` 也支持块形式，块内条件需要同时满足。`age` 和 `max_age` 是包含边界的年龄下限与上限；还可用 `type`、`personality`、`background` 精确匹配，用 `loyalty` 筛选效忠派系，或用 `rebelled = yes/no`、`defected = yes/no` 检查是否有过加入叛军或投奔他国的经历。
 
 ```txt
 historical_leader_exists = {
@@ -576,13 +1009,21 @@ country_event = {
 
 ## 构建与开发
 
+- `src/sg_*.h`、`src/sg_*.cpp` 和 `src/sg_paint.inl` 负责 Scripted GUI 的布局、脚本、原版条件与效果、输入、显示和存档。`build.cmd` 运行解析和逻辑测试。`tests/render.cmd --scripted` 在独立的 D3D9 窗口中测试法俄示例，模拟国家数据及原版效果。
 - 使用 Visual Studio 的 C++ x86 构建工具（含 `vcvars32`），在仓库根目录运行 `build.cmd`。脚本会编译加载器、示例插件、V2Extend 和启动器，产物输出到 `dist/`，并运行 `tests/test.cpp` 的单元测试。
+- `src/campaign.h` 和 `src/campaign_native.cpp` 负责军团与 POP 指令的参数校验和执行。将领效忠、比例分配和人数限制的测试见 `tests/campaign.h`。
+- `src/flow_*.h` 和 `src/flow_native.cpp` 负责表达式求值、变量和目标存档、分支编译与游戏调用。`tests/flow.h` 随主测试运行。
+- `src/sg_ai.h` 负责 AI 候选动作筛选、加权选择和冷却判断。`tests/sg_ai.h` 覆盖错误配置、按钮条件、动态行、权重和读档恢复。
 - `tests/test.cpp` 覆盖动态地图标签、Cosmetic Tag 定义与存档、历史将领与专属特质、国家政体旗帜、文本标记、脚本重写、加载器配置及超事件界面；另行运行 `tests/flags.cmd` 可执行 `tests/flags.cpp` 的国旗图层布局、D3D9 像素、Cosmetic Tag 切换与回退测试（需要 `build/qa` 下的测试资源）。
 - 主要源码：`src/historical_leaders.h`、`src/leader_*.cpp/h` 负责历史人物、原生将领、肖像、特质池、运行时效果与存档；`src/cosmetic_tags.h` 解析预设与存档，`src/country_customization.cpp` 处理外观效果、条件、说明和游戏内显示；`src/map_font.cpp` 补充 Cosmetic Tag 所需地图字形；`src/government_flags.cpp` 负责国旗图层与动态覆盖；`src/dynamic_names.cpp` 负责动态地名；`src/build_factory_state.cpp` 负责指定地区建厂；`src/ruling_party.cpp` 负责执政党与效果工厂分发。
-- `dist/Athena/plugins/V2Extend.dll` 是插件本体；`Athena-1.0.zip` 是包含加载器与 V2Extend 的发布包。`Athena-CosmeticTags-Demo.zip` 和 `Athena-HistoricalLeaders-Demo.zip` 是同批新增的独立演示包。
+- `dist/Athena/plugins/V2Extend.dll` 是插件本体；`Athena-1.0.zip` 是包含加载器与 V2Extend 的发布包。可在[示例 Mod](#示例-mod)中查看各专项脚本。
 
 ## 版本记录
 
+- **V2Extend 0.22.0**（2026-12-26）新增 [Scripted GUI 的 AI 按钮策略](#ai-按钮策略)，支持显式授权、条件、相对权重、动态列表和按国家保存冷却进度。
+- **V2Extend 0.21.0**（2026-12-26）新增[条件分支、事件目标和变量运算](docs/FLOW.md)，支持跨作用域读写变量和向效果传入动态参数。
+- **V2Extend 0.20.0**（2026-12-26）新增[军队效忠、整编军团与人口指令](docs/CAMPAIGN.md)，支持按派系或比例移交军团。
+- **V2Extend 0.19.0**（2026-12-25）新增 [Scripted GUI](docs/SCRIPTED_GUI.md) 的窗口、按钮与动态列表语法。
 - **V2Extend 0.17.1** 新增 `common/leader_traits/*.txt` 追加式特质定义，随[灰大衣归来 · 拿破仑 1836](napoleon-mod/README.md)提供示例。
 - **V2Extend 0.17.0**（2026-12-24）：新增历史将领与专属特质、指定肖像/生日或年龄/死亡日期/初始威望、叛变与投奔、将领条件查询及历史记录存档；扩展特质随机池排除规则；将领姓名查找忽略首尾空白。
 - **V2Extend 0.16.1**（2026-12-24）：修复切换或清除 Cosmetic Tag 后地图国名未刷新的问题；读档后再选择历史剧本会清理外观并恢复剧本默认值；为已核验的地图字体补充 Cosmetic Tag 缺失的汉字字形。

@@ -1,0 +1,69 @@
+country_event = {
+    id = 982450
+    title = "AC20_T"
+    desc = "AC20_D"
+    is_triggered_only = yes
+    trigger = {
+        tag = RUS
+        owns = 1064
+        owns = 1063
+        NOT = { exists = RUT }
+        NOT = { has_global_flag = ac20_split }
+        NOT = { historical_leader_has_appeared = ac20_oms }
+    }
+    option = {
+        name = "AC20_SPLIT"
+        ai_chance = { factor = 0 }
+        hidden_effect = {
+            set_global_flag = ac20_split
+            define_general = {
+                historical_id = ac20_oms
+                name = "M. Orlov"
+                loyalty = socialist
+                age = 37
+            }
+            create_army = {
+                name = "Omsk Corps"
+                province = 1064
+                leader = ac20_oms
+                strength = 3000
+                units = { infantry = 5 artillery = 4 hussar = 1 }
+            }
+            1064 = { secede_province = RUT }
+            1063 = { secede_province = RUT }
+            RUT = { capital = 1064 money = 20000 }
+            transfer_army = {
+                target = RUT
+                limit = { province = 1064 leader_loyalty = socialist leader_id = ac20_oms }
+            }
+            war = {
+                target = RUT
+                attacker_goal = { casus_belli = civil_war }
+                defender_goal = { casus_belli = status_quo }
+            }
+        }
+    }
+    option = {
+        name = "AC20_CANCEL"
+        ai_chance = { factor = 100 }
+    }
+}
+country_event = {
+    id = 982451
+    title = "AC20_PT"
+    desc = "AC20_PD"
+    is_triggered_only = yes
+    trigger = { tag = AUS owns = 619 owns = 612 }
+    option = {
+        name = "AC20_TEST"
+        ai_chance = { factor = 0 }
+        convert_pop_amount = { province = 619 limit = { type = artisans culture = south_german religion = catholic } target = craftsmen amount = 1234 }
+        convert_pop_culture = { province = 619 limit = { type = craftsmen culture = south_german } target = french amount = 321 }
+        convert_pop_religion = { province = 619 limit = { type = craftsmen culture = french } target = protestant amount = 123 }
+        move_pop = { province = 619 limit = { type = craftsmen culture = french religion = protestant } target = 612 amount = 100 }
+    }
+    option = {
+        name = "AC20_CANCEL"
+        ai_chance = { factor = 100 }
+    }
+}
